@@ -1,9 +1,13 @@
 
-import static com.mysql.cj.conf.PropertyKey.logger;
+import java.io.File;
 import javax.swing.ImageIcon;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+
+public class JF_Entrenador extends javax.swing.JFrame {
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JF_Entrenador.class.getName());
 
     private Conexion cnx;
     private ImageIcon imagenRutina;
@@ -34,7 +38,7 @@ import javax.swing.table.DefaultTableModel;
         spnDescanso.setModel(new javax.swing.SpinnerNumberModel(60, 0, 600, 15));
         tablaRutinas.setRowHeight(90);
 
-        if (conexionExistente != null && conexionExistente.cnx != null) {
+        if (conexionExistente != null && conexionExistente.con != null) {
             this.cnx = conexionExistente;
         } else {
             this.cnx = new Conexion();
@@ -457,13 +461,13 @@ import javax.swing.table.DefaultTableModel;
     
     
     private int resolverIdEntrenador(int idUsuarioOEntrenador) {
-        if (cnx == null || cnx.cnx == null) {
+        if (cnx == null || cnx.con == null) {
             return 1;
         }
         String sql = "SELECT id_entrenador FROM entrenadores "
                 + "WHERE id_usuario = ? OR id_entrenador = ? "
                 + "ORDER BY (id_usuario = ?) DESC LIMIT 1";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idUsuarioOEntrenador);
             ps.setInt(2, idUsuarioOEntrenador);
             ps.setInt(3, idUsuarioOEntrenador);
@@ -488,7 +492,7 @@ import javax.swing.table.DefaultTableModel;
 
     private void actualizarEtiquetaEntrenador() {
         String sql = "SELECT nombre_completo, especialidad FROM entrenadores WHERE id_entrenador = ?";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idEntrenadorActual);
             try (java.sql.ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -504,7 +508,7 @@ import javax.swing.table.DefaultTableModel;
     private void cargarCombos() {
         cmbRutinaEjercicios.removeAllItems();
         cmbRutinaAsignar.removeAllItems();
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
                 "SELECT id_rutina, nombre_rutina FROM rutinas ORDER BY id_rutina");
              java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -517,7 +521,7 @@ import javax.swing.table.DefaultTableModel;
         }
 
         cmbSocioAsignar.removeAllItems();
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
                 "SELECT id_socio, nombre_completo FROM socios ORDER BY id_socio");
              java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
@@ -558,7 +562,7 @@ import javax.swing.table.DefaultTableModel;
         }
 
         String sql = "INSERT INTO rutinas (id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia) VALUES (?, ?, ?, ?, ?)";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idEntrenadorActual);
             ps.setString(2, nombre);
             ps.setString(3, nivel);
@@ -590,7 +594,7 @@ import javax.swing.table.DefaultTableModel;
             ? "UPDATE rutinas SET nombre_rutina=?, nivel=?, duracion_semanas=?, imagen_referencia=? WHERE id_rutina=?"
             : "UPDATE rutinas SET nombre_rutina=?, nivel=?, duracion_semanas=? WHERE id_rutina=?";
 
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setString(1, nombre);
             ps.setString(2, nivel);
             ps.setInt(3, semanas);
@@ -684,7 +688,7 @@ import javax.swing.table.DefaultTableModel;
             return;
         }
         String sql = "INSERT INTO ejercicios_rutina (id_rutina, nombre_ejercicio, series, repeticiones, descanso_seg) VALUES (?, ?, ?, ?, ?)";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idRut);
             ps.setString(2, nombreEj);
             ps.setInt(3, (Integer) spnSeries.getValue());
@@ -705,7 +709,7 @@ import javax.swing.table.DefaultTableModel;
             return;
         }
         String sql = "UPDATE ejercicios_rutina SET nombre_ejercicio=?, series=?, repeticiones=?, descanso_seg=? WHERE id_ejercicio=?";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setString(1, txtNombreEjercicio.getText().trim());
             ps.setInt(2, (Integer) spnSeries.getValue());
             ps.setString(3, txtRepeticiones.getText().trim());
@@ -753,7 +757,7 @@ import javax.swing.table.DefaultTableModel;
         }
 
         String sql = "INSERT INTO asignaciones_rutina (id_socio, id_rutina, fecha_asignacion, estado) VALUES (?, ?, CURDATE(), ?)";
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(sql)) {
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idSocio);
             ps.setInt(2, idRut);
             ps.setString(3, cmbEstadoAsignacion.getSelectedItem().toString());
@@ -774,7 +778,7 @@ import javax.swing.table.DefaultTableModel;
         int idAsig = Integer.parseInt(tablaAsignaciones.getModel().getValueAt(ren, 0).toString());
         String estado = cmbEstadoAsignacion.getSelectedItem().toString();
 
-        try (java.sql.PreparedStatement ps = cnx.cnx.prepareStatement(
+        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
                 "UPDATE asignaciones_rutina SET estado = ? WHERE id_asignacion = ?")) {
             ps.setString(1, estado);
             ps.setInt(2, idAsig);
