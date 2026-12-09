@@ -5,7 +5,9 @@ import javax.swing.JOptionPane;
 public class FAcceso extends javax.swing.JFrame {
 
     Conexion cnx = new Conexion();
-    String rol = "SELECT rol FROM usuarios WHERE nombre = '%s' AND nip = '%s'";
+   String rol = "SELECT r.nombre_rol FROM usuarios u "
+            + "JOIN roles r ON u.id_rol = r.id_rol "
+            + "WHERE u.username = '%s' AND u.password_hash = '%s' AND u.activo = 1";
     
     int intentos = 0;
     
@@ -138,45 +140,46 @@ public class FAcceso extends javax.swing.JFrame {
     }//GEN-LAST:event_TUsuarioActionPerformed
 
     private void BAceptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BAceptarActionPerformed
-        String usr = TUsuario.getText();
-        String nip = TPassword.getText();
+       String usr = TUsuario.getText().trim();
+        String nip = new String(TPassword.getPassword()).trim();
+
+        String tipo = cnx.obtenerDato(String.format(rol, usr, nip));
         
-        String sql = String.format(rol, usr,nip);
-        
-        String tipo = cnx.obtenerDato(sql);
-        
-//        switch (tipo) {
-//            case "recepcionista":
-//                JF_Recepcion fa= new JF_Recepcion();
-//                cnx.desconectar();
-//                this.dispose();
-//                fa.setVisible(true);
-//                break;
-//            case "cliente":
-//                JF_Cliente fr= new JF_Cliente();
-//                cnx.desconectar();
-//                this.dispose();
-//                fr.setVisible(true);
-//                break;
-//            case "entrenador":
-//                JF_Entrenador fb= new JF_Entrenador();
-//                cnx.desconectar();
-//                this.dispose();
-//                fb.setVisible(true);
-//                break;
-//            
-//                break;
-//            case "":
-//                JOptionPane.showMessageDialog(this, "Credenciales incorrectas, revisa usuario y contraseña");
-//                intentos++;
-//                if (intentos>=3) {
-//                    JOptionPane.showMessageDialog(this,"Numero de intentos excedidos, la venta se cerrara automaticamente");
-////                    System.exit(0);
-//                    this.dispose();
-//                    
-//                }
-//                break;
-//        }
+        switch (tipo.toLowerCase()) {
+            case "recepcionista":
+                JF_Recepcion fa= new JF_Recepcion();
+                cnx.desconectar();
+                this.dispose();
+                fa.setVisible(true);
+                break;
+            case "cliente":
+                JF_Cliente fr= new JF_Cliente();
+                cnx.desconectar();
+                this.dispose();
+                fr.setVisible(true);
+                break;
+            case "entrenador":
+                String idStr = cnx.obtenerDato(
+                    String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr)
+                );
+                int idUsr = idStr.isEmpty() ? 2 : Integer.parseInt(idStr);
+
+                JF_Entrenador fb = new JF_Entrenador(cnx, idUsr);
+                this.dispose();
+                fb.setVisible(true);
+                break;
+            
+            case "":
+                JOptionPane.showMessageDialog(this, "Credenciales incorrectas, revisa usuario y contraseña");
+                intentos++;
+                if (intentos>=3) {
+                    JOptionPane.showMessageDialog(this,"Numero de intentos excedidos, la venta se cerrara automaticamente");
+                    System.exit(0);
+                    this.dispose();
+                    
+                }
+                break;
+        }
     }//GEN-LAST:event_BAceptarActionPerformed
 
     /**

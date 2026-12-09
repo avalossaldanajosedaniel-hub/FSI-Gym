@@ -7,6 +7,17 @@ public class EjercicioRutina {
 
     public EjercicioRutina() {
     }
+    
+    public int borrar(Connection con) {
+        String sql = "DELETE FROM ejercicios_rutina WHERE id_ejercicio = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idEjercicio);
+            return ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Error al borrar ejercicio: " + e.getMessage());
+            return 0;
+        }
+    }
 
     public EjercicioRutina(int idEjercicio, int idRutina, String nombreEjercicio, int series, String repeticiones, int descansoSeg) {
         this.idEjercicio = idEjercicio;

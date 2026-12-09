@@ -73,6 +73,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnInsertar = new javax.swing.JButton();
         btnActualizar = new javax.swing.JButton();
         btnLimpiar = new javax.swing.JButton();
+        BtnBorrarRutina = new javax.swing.JButton();
         jLabel3 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         cmbRutinaEjercicios = new javax.swing.JComboBox<>();
@@ -83,6 +84,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnInsertarEj = new javax.swing.JButton();
         btnActualizarEj = new javax.swing.JButton();
         btnLimpiarEj = new javax.swing.JButton();
+        BtnEliminarEjr = new javax.swing.JButton();
         spnSeries = new javax.swing.JSpinner();
         txtNombreEjercicio = new javax.swing.JTextField();
         txtRepeticiones = new javax.swing.JTextField();
@@ -97,6 +99,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnActualizarEstado = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
         tablaAsignaciones = new javax.swing.JTable();
+        BtnEliminarAsignacion = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -167,6 +170,13 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         jToolBar1.add(btnLimpiar);
 
+        BtnBorrarRutina.setText("jButton1");
+        BtnBorrarRutina.setFocusable(false);
+        BtnBorrarRutina.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BtnBorrarRutina.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BtnBorrarRutina.addActionListener(this::BtnBorrarRutinaActionPerformed);
+        jToolBar1.add(BtnBorrarRutina);
+
         jPanel2.add(jToolBar1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 142, 711, 37));
 
         jLabel3.setText("SEMANAS DE RUTINA");
@@ -219,6 +229,13 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnLimpiarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnLimpiarEj.addActionListener(this::btnLimpiarEjActionPerformed);
         jToolBar2.add(btnLimpiarEj);
+
+        BtnEliminarEjr.setText("jButton1");
+        BtnEliminarEjr.setFocusable(false);
+        BtnEliminarEjr.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BtnEliminarEjr.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BtnEliminarEjr.addActionListener(this::BtnEliminarEjrActionPerformed);
+        jToolBar2.add(BtnEliminarEjr);
 
         txtNombreEjercicio.setText("TXT NOMBRE");
 
@@ -312,6 +329,9 @@ public class JF_Entrenador extends javax.swing.JFrame {
         });
         jScrollPane3.setViewportView(tablaAsignaciones);
 
+        BtnEliminarAsignacion.setText("Eliminar");
+        BtnEliminarAsignacion.addActionListener(this::BtnEliminarAsignacionActionPerformed);
+
         javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
         jPanel4.setLayout(jPanel4Layout);
         jPanel4Layout.setHorizontalGroup(
@@ -327,9 +347,14 @@ public class JF_Entrenador extends javax.swing.JFrame {
                             .addComponent(cmbEstadoAsignacion, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addGap(36, 36, 36)
                         .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnAsignar)
-                            .addComponent(btnActualizarEstado))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(btnActualizarEstado)
+                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(jPanel4Layout.createSequentialGroup()
+                                .addComponent(btnAsignar)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(BtnEliminarAsignacion)
+                                .addGap(156, 156, 156))))))
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -337,7 +362,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
                 .addContainerGap()
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbSocioAsignar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnAsignar))
+                    .addComponent(btnAsignar)
+                    .addComponent(BtnEliminarAsignacion))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbRutinaAsignar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -461,6 +487,18 @@ public class JF_Entrenador extends javax.swing.JFrame {
         // TODO add your handling code here:
         seleccionarAsignacionTabla();
     }//GEN-LAST:event_tablaAsignacionesMousePressed
+
+    private void BtnEliminarAsignacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEliminarAsignacionActionPerformed
+eliminarAsignacion();
+    }//GEN-LAST:event_BtnEliminarAsignacionActionPerformed
+
+    private void BtnEliminarEjrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEliminarEjrActionPerformed
+        eliminarEjercicio();
+    }//GEN-LAST:event_BtnEliminarEjrActionPerformed
+
+    private void BtnBorrarRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBorrarRutinaActionPerformed
+      eliminarRutina();
+    }//GEN-LAST:event_BtnBorrarRutinaActionPerformed
 
     private int resolverIdEntrenador(int idUsuarioOEntrenador) {
         if (cnx == null || cnx.con == null) {
@@ -753,6 +791,80 @@ public class JF_Entrenador extends javax.swing.JFrame {
             consultarAsignaciones();
         }
     }
+    
+    private void eliminarRutina() {
+        if (idRutinaSeleccionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una rutina en la tabla.");
+            return;
+        }
+        int op = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar la rutina seleccionada? (Se borrarán sus ejercicios asociados)",
+                "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (op != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Rutina r = new Rutina();
+        r.idRutina = idRutinaSeleccionada;
+
+        if (r.borrar(cnx.con) > 0) {
+            JOptionPane.showMessageDialog(this, "Rutina eliminada.");
+            limpiarRutina();
+            cargarTodo();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar la rutina (puede tener asignaciones activas a socios).");
+        }
+    }
+
+    private void eliminarEjercicio() {
+        if (idEjercicioSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un ejercicio de la tabla.");
+            return;
+        }
+        int op = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar el ejercicio seleccionado?",
+                "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (op != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        EjercicioRutina ej = new EjercicioRutina();
+        ej.idEjercicio = idEjercicioSeleccionado;
+
+        if (ej.borrar(cnx.con) > 0) {
+            JOptionPane.showMessageDialog(this, "Ejercicio eliminado.");
+            limpiarEjercicio();
+            consultarEjercicios();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo eliminar el ejercicio.");
+        }
+    }
+
+    private void eliminarAsignacion() {
+        int ren = tablaAsignaciones.getSelectedRow();
+        if (ren < 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una asignación en la tabla.");
+            return;
+        }
+        int op = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar la asignación seleccionada?",
+                "Confirmar", JOptionPane.YES_NO_OPTION);
+        if (op != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int idAsig = Integer.parseInt(tablaAsignaciones.getModel().getValueAt(ren, 0).toString());
+        AsignacionRutina asig = new AsignacionRutina();
+        asig.idAsignacion = idAsig;
+
+        if (asig.borrar(cnx.con) > 0) {
+            JOptionPane.showMessageDialog(this, "Asignación eliminada.");
+            consultarAsignaciones();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo eliminar la asignación.");
+        }
+    }
 
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -777,6 +889,9 @@ public class JF_Entrenador extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton BtnBorrarRutina;
+    private javax.swing.JButton BtnEliminarAsignacion;
+    private javax.swing.JButton BtnEliminarEjr;
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnActualizarEj;
     private javax.swing.JButton btnActualizarEstado;

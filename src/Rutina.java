@@ -65,4 +65,15 @@ public class Rutina {
             return 0;
         }
     }
+    
+    public int borrar(Connection con) {
+        String sql = "DELETE FROM rutinas WHERE id_rutina = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idRutina);
+            return ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Error al borrar rutina: " + e.getMessage());
+            return 0;
+        }
+    }
 }

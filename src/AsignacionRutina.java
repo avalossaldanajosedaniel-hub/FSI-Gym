@@ -10,6 +10,17 @@ public class AsignacionRutina {
 
     public AsignacionRutina() {
     }
+    
+    public int borrar(Connection con) {
+        String sql = "DELETE FROM asignaciones_rutina WHERE id_asignacion = ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, idAsignacion);
+            return ps.executeUpdate();
+        } catch (Exception e) {
+            System.out.println("Error al borrar asignación: " + e.getMessage());
+            return 0;
+        }
+    }
 
     public AsignacionRutina(int idAsignacion, int idSocio, int idRutina, String estado) {
         this.idAsignacion = idAsignacion;
