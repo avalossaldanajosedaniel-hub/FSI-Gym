@@ -72,6 +72,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnInsertar = new javax.swing.JButton();
         btnActualizar = new javax.swing.JButton();
         btnLimpiar = new javax.swing.JButton();
+        jLabel3 = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         cmbRutinaEjercicios = new javax.swing.JComboBox<>();
         btnRefrescarEj = new javax.swing.JButton();
@@ -85,6 +86,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
         txtNombreEjercicio = new javax.swing.JTextField();
         txtRepeticiones = new javax.swing.JTextField();
         spnDescanso = new javax.swing.JSpinner();
+        jLabel1 = new javax.swing.JLabel();
+        jLabel2 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         cmbSocioAsignar = new javax.swing.JComboBox<>();
         cmbRutinaAsignar = new javax.swing.JComboBox<>();
@@ -100,6 +103,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         btnRefrescar.setText("REFRESH");
         btnRefrescar.addActionListener(this::btnRefrescarActionPerformed);
+
+        jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         tablaRutinas.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -119,95 +124,58 @@ public class JF_Entrenador extends javax.swing.JFrame {
         });
         jScrollPane1.setViewportView(tablaRutinas);
 
+        jPanel2.add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 185, 711, 329));
+
         txtNombreRutina.setText("Nombre Rutina");
+        jPanel2.add(txtNombreRutina, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 6, 263, -1));
 
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Principiante", "Intermedio", "Avazado" }));
+        jPanel2.add(jComboBox1, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 36, 263, -1));
+        jPanel2.add(spnSemanasRutina, new org.netbeans.lib.awtextra.AbsoluteConstraints(156, 76, 177, -1));
 
-        lblPreviewImagen.setText("jLabel1");
+        lblPreviewImagen.setText("imagen");
+        jPanel2.add(lblPreviewImagen, new org.netbeans.lib.awtextra.AbsoluteConstraints(411, 0, 241, 180));
 
-        btnElegirImagen.setText("jButton1");
+        btnElegirImagen.setText("Elegir IMG");
         btnElegirImagen.addActionListener(this::btnElegirImagenActionPerformed);
+        jPanel2.add(btnElegirImagen, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 112, -1, -1));
 
         jToolBar1.setRollover(true);
 
-        btnConsultar.setText("jButton1");
+        btnConsultar.setText("CONSULTAR");
         btnConsultar.setFocusable(false);
         btnConsultar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnConsultar.addActionListener(this::btnConsultarActionPerformed);
         jToolBar1.add(btnConsultar);
 
-        btnInsertar.setText("jButton2");
+        btnInsertar.setText("INSERTAR");
         btnInsertar.setFocusable(false);
         btnInsertar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnInsertar.addActionListener(this::btnInsertarActionPerformed);
         jToolBar1.add(btnInsertar);
 
-        btnActualizar.setText("jButton3");
+        btnActualizar.setText("ACTUALIZAR");
         btnActualizar.setFocusable(false);
         btnActualizar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnActualizar.addActionListener(this::btnActualizarActionPerformed);
         jToolBar1.add(btnActualizar);
 
-        btnLimpiar.setText("jButton4");
+        btnLimpiar.setText("LIMPIAR");
         btnLimpiar.setFocusable(false);
         btnLimpiar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         jToolBar1.add(btnLimpiar);
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtNombreRutina, javax.swing.GroupLayout.PREFERRED_SIZE, 263, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(spnSemanasRutina, javax.swing.GroupLayout.PREFERRED_SIZE, 177, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 263, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 217, Short.MAX_VALUE)
-                .addComponent(lblPreviewImagen)
-                .addGap(197, 197, 197))
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(btnElegirImagen)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(jToolBar1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(txtNombreRutina, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(21, 21, 21)
-                        .addComponent(lblPreviewImagen)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(spnSemanasRutina, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(btnElegirImagen)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jToolBar1, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(10, 10, 10)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 201, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+        jPanel2.add(jToolBar1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 142, 711, 37));
+
+        jLabel3.setText("SEMANAS DE RUTINA");
+        jPanel2.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(0, 79, -1, -1));
 
         jTabbedPane1.addTab("Rutinas e Imágenes", jPanel2);
 
         cmbRutinaEjercicios.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        btnRefrescarEj.setText("jButton1");
+        btnRefrescarEj.setText("REFRESCAR");
         btnRefrescarEj.addActionListener(this::btnRefrescarEjActionPerformed);
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
@@ -230,30 +198,34 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         jToolBar2.setRollover(true);
 
-        btnInsertarEj.setText("jButton1");
+        btnInsertarEj.setText("INSERTAR");
         btnInsertarEj.setFocusable(false);
         btnInsertarEj.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnInsertarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnInsertarEj.addActionListener(this::btnInsertarEjActionPerformed);
         jToolBar2.add(btnInsertarEj);
 
-        btnActualizarEj.setText("jButton2");
+        btnActualizarEj.setText("ACTUALIZAR");
         btnActualizarEj.setFocusable(false);
         btnActualizarEj.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnActualizarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnActualizarEj.addActionListener(this::btnActualizarEjActionPerformed);
         jToolBar2.add(btnActualizarEj);
 
-        btnLimpiarEj.setText("jButton3");
+        btnLimpiarEj.setText("LIMPIAR");
         btnLimpiarEj.setFocusable(false);
         btnLimpiarEj.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btnLimpiarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
         btnLimpiarEj.addActionListener(this::btnLimpiarEjActionPerformed);
         jToolBar2.add(btnLimpiarEj);
 
-        txtNombreEjercicio.setText("jTextField1");
+        txtNombreEjercicio.setText("TXT NOMBRE");
 
-        txtRepeticiones.setText("jTextField1");
+        txtRepeticiones.setText("REPS");
+
+        jLabel1.setText("SERIES");
+
+        jLabel2.setText("DESCANSO");
 
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
@@ -267,14 +239,18 @@ public class JF_Entrenador extends javax.swing.JFrame {
                             .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 281, Short.MAX_VALUE)
                             .addComponent(cmbRutinaEjercicios, javax.swing.GroupLayout.Alignment.LEADING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(btnRefrescarEj)
-                                .addGap(18, 18, 18)
+                                .addGap(30, 30, 30)
+                                .addComponent(jLabel1)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(spnSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel3Layout.createSequentialGroup()
                                 .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
+                                .addGap(64, 64, 64)
+                                .addComponent(jLabel2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(spnDescanso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
                     .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 730, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 717, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -287,13 +263,16 @@ public class JF_Entrenador extends javax.swing.JFrame {
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbRutinaEjercicios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRefrescarEj)
+                    .addComponent(jLabel1)
                     .addComponent(spnSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jLabel2)
                     .addComponent(spnDescanso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 25, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 161, Short.MAX_VALUE)
                 .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -308,10 +287,10 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         cmbEstadoAsignacion.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
-        btnAsignar.setText("jButton1");
+        btnAsignar.setText("ASIGNAR");
         btnAsignar.addActionListener(this::btnAsignarActionPerformed);
 
-        btnActualizarEstado.setText("jButton1");
+        btnActualizarEstado.setText("ACTUALIZAR ESTADO");
         btnActualizarEstado.addActionListener(this::btnActualizarEstadoActionPerformed);
 
         tablaAsignaciones.setModel(new javax.swing.table.DefaultTableModel(
@@ -366,7 +345,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
                 .addComponent(cmbEstadoAsignacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 261, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(24, Short.MAX_VALUE))
+                .addContainerGap(160, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Asignar a Socios", jPanel4);
@@ -391,7 +370,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnRefrescar)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 416, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 552, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
@@ -561,6 +540,20 @@ public class JF_Entrenador extends javax.swing.JFrame {
         }
         String texto = itemCombo.toString().split(" - ")[0].trim();
         return Integer.parseInt(texto);
+    }
+    
+    private void seleccionarItemPorId(javax.swing.JComboBox<String> combo, int idBuscado) {
+        if (combo == null || idBuscado <= 0) {
+            return;
+        }
+        String prefijo = idBuscado + " - ";
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            String item = combo.getItemAt(i);
+            if (item != null && (item.startsWith(prefijo) || item.equals(String.valueOf(idBuscado)))) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
     }
 
     private void elegirImagen() {
@@ -761,14 +754,31 @@ public class JF_Entrenador extends javax.swing.JFrame {
         cnx.entablar(sql, tablaAsignaciones, 20, 40, 40);
     }
 
-    private void seleccionarAsignacionTabla() {
+   private void seleccionarAsignacionTabla() {
         int ren = tablaAsignaciones.getSelectedRow();
         if (ren < 0) {
             return;
         }
         DefaultTableModel m = (DefaultTableModel) tablaAsignaciones.getModel();
+
+        if (m.getValueAt(ren, 1) != null) {
+            try {
+                int idSocio = Integer.parseInt(m.getValueAt(ren, 1).toString().trim());
+                seleccionarItemPorId(cmbSocioAsignar, idSocio);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
+        if (m.getValueAt(ren, 2) != null) {
+            try {
+                int idRutina = Integer.parseInt(m.getValueAt(ren, 2).toString().trim());
+                seleccionarItemPorId(cmbRutinaAsignar, idRutina);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
         if (m.getValueAt(ren, 4) != null) {
-            cmbEstadoAsignacion.setSelectedItem(m.getValueAt(ren, 4).toString());
+            cmbEstadoAsignacion.setSelectedItem(m.getValueAt(ren, 4).toString().trim());
         }
     }
 
@@ -853,6 +863,9 @@ public class JF_Entrenador extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbRutinaEjercicios;
     private javax.swing.JComboBox<String> cmbSocioAsignar;
     private javax.swing.JComboBox<String> jComboBox1;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
