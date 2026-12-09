@@ -84,7 +84,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnInsertarEj = new javax.swing.JButton();
         btnActualizarEj = new javax.swing.JButton();
         btnLimpiarEj = new javax.swing.JButton();
-        BtnEliminarEjr = new javax.swing.JButton();
+        btneliminarEjr = new javax.swing.JButton();
         spnSeries = new javax.swing.JSpinner();
         txtNombreEjercicio = new javax.swing.JTextField();
         txtRepeticiones = new javax.swing.JTextField();
@@ -102,11 +102,14 @@ public class JF_Entrenador extends javax.swing.JFrame {
         BtnEliminarAsignacion = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         lblInfoEntrenador.setText("Entrenador:");
+        getContentPane().add(lblInfoEntrenador, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 6, -1, -1));
 
         btnRefrescar.setText("REFRESH");
         btnRefrescar.addActionListener(this::btnRefrescarActionPerformed);
+        getContentPane().add(btnRefrescar, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 30, -1, -1));
 
         jPanel2.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
@@ -174,7 +177,6 @@ public class JF_Entrenador extends javax.swing.JFrame {
         BtnBorrarRutina.setFocusable(false);
         BtnBorrarRutina.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         BtnBorrarRutina.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        BtnBorrarRutina.addActionListener(this::BtnBorrarRutinaActionPerformed);
         jToolBar1.add(BtnBorrarRutina);
 
         jPanel2.add(jToolBar1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 142, 711, 37));
@@ -230,12 +232,12 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnLimpiarEj.addActionListener(this::btnLimpiarEjActionPerformed);
         jToolBar2.add(btnLimpiarEj);
 
-        BtnEliminarEjr.setText("jButton1");
-        BtnEliminarEjr.setFocusable(false);
-        BtnEliminarEjr.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        BtnEliminarEjr.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        BtnEliminarEjr.addActionListener(this::BtnEliminarEjrActionPerformed);
-        jToolBar2.add(BtnEliminarEjr);
+        btneliminarEjr.setText("jButton1");
+        btneliminarEjr.setFocusable(false);
+        btneliminarEjr.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btneliminarEjr.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btneliminarEjr.addActionListener(this::btneliminarEjrActionPerformed);
+        jToolBar2.add(btneliminarEjr);
 
         txtNombreEjercicio.setText("TXT NOMBRE");
 
@@ -377,29 +379,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         jTabbedPane1.addTab("Asignar a Socios", jPanel4);
 
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 723, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lblInfoEntrenador)
-                    .addComponent(btnRefrescar))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(lblInfoEntrenador)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnRefrescar)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 552, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
+        getContentPane().add(jTabbedPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 60, 723, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -492,13 +472,11 @@ public class JF_Entrenador extends javax.swing.JFrame {
 eliminarAsignacion();
     }//GEN-LAST:event_BtnEliminarAsignacionActionPerformed
 
-    private void BtnEliminarEjrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEliminarEjrActionPerformed
+    private void btneliminarEjrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btneliminarEjrActionPerformed
+        // TODO add your handling code here:
+        
         eliminarEjercicio();
-    }//GEN-LAST:event_BtnEliminarEjrActionPerformed
-
-    private void BtnBorrarRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBorrarRutinaActionPerformed
-      eliminarRutina();
-    }//GEN-LAST:event_BtnBorrarRutinaActionPerformed
+    }//GEN-LAST:event_btneliminarEjrActionPerformed
 
     private int resolverIdEntrenador(int idUsuarioOEntrenador) {
         if (cnx == null || cnx.con == null) {
@@ -891,7 +869,6 @@ eliminarAsignacion();
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BtnBorrarRutina;
     private javax.swing.JButton BtnEliminarAsignacion;
-    private javax.swing.JButton BtnEliminarEjr;
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnActualizarEj;
     private javax.swing.JButton btnActualizarEstado;
@@ -904,6 +881,7 @@ eliminarAsignacion();
     private javax.swing.JButton btnLimpiarEj;
     private javax.swing.JButton btnRefrescar;
     private javax.swing.JButton btnRefrescarEj;
+    private javax.swing.JButton btneliminarEjr;
     private javax.swing.JComboBox<String> cmbEstadoAsignacion;
     private javax.swing.JComboBox<String> cmbRutinaAsignar;
     private javax.swing.JComboBox<String> cmbRutinaEjercicios;
