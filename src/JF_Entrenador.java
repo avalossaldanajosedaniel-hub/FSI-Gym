@@ -1,3 +1,4 @@
+
 import java.io.File;
 import java.util.logging.Logger;
 import javax.swing.ImageIcon;
@@ -16,8 +17,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
     private Integer idEjercicioSeleccionado = null;
     private int idEntrenadorActual = 1;
 
-    private static final String SQL_RUTINAS =
-        "SELECT id_rutina, id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia FROM rutinas";
+    private static final String SQL_RUTINAS
+            = "SELECT id_rutina, id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia FROM rutinas";
 
     public JF_Entrenador() {
         this(null, 2);
@@ -28,10 +29,10 @@ public class JF_Entrenador extends javax.swing.JFrame {
         setLocationRelativeTo(this);
 
         jComboBox1.setModel(new javax.swing.DefaultComboBoxModel<>(
-            new String[]{"Principiante", "Intermedio", "Avanzado"}
+                new String[]{"Principiante", "Intermedio", "Avanzado"}
         ));
         cmbEstadoAsignacion.setModel(new javax.swing.DefaultComboBoxModel<>(
-            new String[]{"Activa", "Completada", "Pausada"}
+                new String[]{"Activa", "Completada", "Pausada"}
         ));
         spnSemanasRutina.setModel(new javax.swing.SpinnerNumberModel(4, 1, 52, 1));
         spnSeries.setModel(new javax.swing.SpinnerNumberModel(3, 1, 20, 1));
@@ -379,17 +380,17 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
     private void btnRefrescarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefrescarActionPerformed
         // TODO add your handling code here:
-        
+
         cargarTodo();
     }//GEN-LAST:event_btnRefrescarActionPerformed
 
     private void btnElegirImagenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnElegirImagenActionPerformed
-       elegirImagen();
+        elegirImagen();
     }//GEN-LAST:event_btnElegirImagenActionPerformed
 
     private void btnConsultarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultarActionPerformed
         // TODO add your handling code here:
-        
+
         cnx.entablar(SQL_RUTINAS, tablaRutinas, 20, 40, 40);
     }//GEN-LAST:event_btnConsultarActionPerformed
 
@@ -399,20 +400,20 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
     private void btnActualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarActionPerformed
         // TODO add your handling code here:
-        
+
         actualizarRutina();
-        
+
     }//GEN-LAST:event_btnActualizarActionPerformed
 
     private void btnLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarActionPerformed
         // TODO add your handling code here:
-        
+
         limpiarRutina();
     }//GEN-LAST:event_btnLimpiarActionPerformed
 
     private void btnRefrescarEjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefrescarEjActionPerformed
         // TODO add your handling code here:
-        
+
         consultarEjercicios();
     }//GEN-LAST:event_btnRefrescarEjActionPerformed
 
@@ -423,19 +424,19 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
     private void btnActualizarEjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActualizarEjActionPerformed
         // TODO add your handling code here:
-        
+
         actualizarEjercicio();
     }//GEN-LAST:event_btnActualizarEjActionPerformed
 
     private void btnLimpiarEjActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimpiarEjActionPerformed
         // TODO add your handling code here:
-        
+
         limpiarEjercicio();
     }//GEN-LAST:event_btnLimpiarEjActionPerformed
 
     private void btnAsignarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAsignarActionPerformed
         // TODO add your handling code here:
-        
+
         asignarRutina();
     }//GEN-LAST:event_btnAsignarActionPerformed
 
@@ -446,13 +447,13 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
     private void tablaRutinasMousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablaRutinasMousePressed
         // TODO add your handling code here:
-        
+
         seleccionarRutinaTabla();
     }//GEN-LAST:event_tablaRutinasMousePressed
 
     private void jTable1MousePressed(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jTable1MousePressed
         // TODO add your handling code here:
-        
+
         seleccionarEjercicioTabla();
     }//GEN-LAST:event_jTable1MousePressed
 
@@ -460,7 +461,6 @@ public class JF_Entrenador extends javax.swing.JFrame {
         // TODO add your handling code here:
         seleccionarAsignacionTabla();
     }//GEN-LAST:event_tablaAsignacionesMousePressed
-                                            
 
     private int resolverIdEntrenador(int idUsuarioOEntrenador) {
         if (cnx == null || cnx.con == null) {
@@ -511,8 +511,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         cmbRutinaEjercicios.removeAllItems();
         cmbRutinaAsignar.removeAllItems();
         try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
-                "SELECT id_rutina, nombre_rutina FROM rutinas ORDER BY id_rutina");
-             java.sql.ResultSet rs = ps.executeQuery()) {
+                "SELECT id_rutina, nombre_rutina FROM rutinas ORDER BY id_rutina"); java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 String item = rs.getInt("id_rutina") + " - " + rs.getString("nombre_rutina");
                 cmbRutinaEjercicios.addItem(item);
@@ -524,8 +523,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         cmbSocioAsignar.removeAllItems();
         try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
-                "SELECT id_socio, nombre_completo FROM socios ORDER BY id_socio");
-             java.sql.ResultSet rs = ps.executeQuery()) {
+                "SELECT id_socio, nombre_completo FROM socios ORDER BY id_socio"); java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 cmbSocioAsignar.addItem(rs.getInt("id_socio") + " - " + rs.getString("nombre_completo"));
             }
@@ -541,7 +539,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         String texto = itemCombo.toString().split(" - ")[0].trim();
         return Integer.parseInt(texto);
     }
-    
+
     private void seleccionarItemPorId(javax.swing.JComboBox<String> combo, int idBuscado) {
         if (combo == null || idBuscado <= 0) {
             return;
@@ -569,31 +567,18 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
     private void insertarRutina() {
         String nombre = txtNombreRutina.getText().trim();
-        String nivel = jComboBox1.getSelectedItem().toString();
-        int semanas = (Integer) spnSemanasRutina.getValue();
-
         if (nombre.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Escribe el nombre de la rutina.");
             return;
         }
+        Rutina r = new Rutina(0, idEntrenadorActual, nombre,
+                jComboBox1.getSelectedItem().toString(),
+                (Integer) spnSemanasRutina.getValue(), imagenRutina);
 
-        String sql = "INSERT INTO rutinas (id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia) VALUES (?, ?, ?, ?, ?)";
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setInt(1, idEntrenadorActual);
-            ps.setString(2, nombre);
-            ps.setString(3, nivel);
-            ps.setInt(4, semanas);
-            if (imagenRutina != null) {
-                ps.setBinaryStream(5, cnx.ImagenBytes(imagenRutina));
-            } else {
-                ps.setNull(5, java.sql.Types.BLOB);
-            }
-            ps.executeUpdate();
+        if (r.insertar(cnx.con, cnx) > 0) {
             JOptionPane.showMessageDialog(this, "Rutina registrada.");
             limpiarRutina();
             cargarTodo();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al insertar rutina: " + e.getMessage());
         }
     }
 
@@ -602,34 +587,15 @@ public class JF_Entrenador extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Selecciona una rutina en la tabla.");
             return;
         }
-        String nombre = txtNombreRutina.getText().trim();
-        String nivel = jComboBox1.getSelectedItem().toString();
-        int semanas = (Integer) spnSemanasRutina.getValue();
+        Rutina r = new Rutina(idRutinaSeleccionada, idEntrenadorActual,
+                txtNombreRutina.getText().trim(),
+                jComboBox1.getSelectedItem().toString(),
+                (Integer) spnSemanasRutina.getValue(), imagenRutina);
 
-        String sql = imagenModificada
-            ? "UPDATE rutinas SET nombre_rutina=?, nivel=?, duracion_semanas=?, imagen_referencia=? WHERE id_rutina=?"
-            : "UPDATE rutinas SET nombre_rutina=?, nivel=?, duracion_semanas=? WHERE id_rutina=?";
-
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setString(1, nombre);
-            ps.setString(2, nivel);
-            ps.setInt(3, semanas);
-            if (imagenModificada) {
-                if (imagenRutina != null) {
-                    ps.setBinaryStream(4, cnx.ImagenBytes(imagenRutina));
-                } else {
-                    ps.setNull(4, java.sql.Types.BLOB);
-                }
-                ps.setInt(5, idRutinaSeleccionada);
-            } else {
-                ps.setInt(4, idRutinaSeleccionada);
-            }
-            ps.executeUpdate();
+        if (r.actualizar(cnx.con, cnx, imagenModificada) > 0) {
             JOptionPane.showMessageDialog(this, "Rutina actualizada.");
             limpiarRutina();
             cargarTodo();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al actualizar rutina: " + e.getMessage());
         }
     }
 
@@ -703,19 +669,13 @@ public class JF_Entrenador extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Completa los datos del ejercicio.");
             return;
         }
-        String sql = "INSERT INTO ejercicios_rutina (id_rutina, nombre_ejercicio, series, repeticiones, descanso_seg) VALUES (?, ?, ?, ?, ?)";
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setInt(1, idRut);
-            ps.setString(2, nombreEj);
-            ps.setInt(3, (Integer) spnSeries.getValue());
-            ps.setString(4, reps);
-            ps.setInt(5, (Integer) spnDescanso.getValue());
-            ps.executeUpdate();
+        EjercicioRutina ej = new EjercicioRutina(0, idRut, nombreEj,
+                (Integer) spnSeries.getValue(), reps, (Integer) spnDescanso.getValue());
+
+        if (ej.insertar(cnx.con) > 0) {
             JOptionPane.showMessageDialog(this, "Ejercicio agregado.");
             limpiarEjercicio();
             consultarEjercicios();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al insertar ejercicio: " + e.getMessage());
         }
     }
 
@@ -724,19 +684,15 @@ public class JF_Entrenador extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Selecciona un ejercicio de la tabla.");
             return;
         }
-        String sql = "UPDATE ejercicios_rutina SET nombre_ejercicio=?, series=?, repeticiones=?, descanso_seg=? WHERE id_ejercicio=?";
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setString(1, txtNombreEjercicio.getText().trim());
-            ps.setInt(2, (Integer) spnSeries.getValue());
-            ps.setString(3, txtRepeticiones.getText().trim());
-            ps.setInt(4, (Integer) spnDescanso.getValue());
-            ps.setInt(5, idEjercicioSeleccionado);
-            ps.executeUpdate();
+        int idRut = extraerId(cmbRutinaEjercicios.getSelectedItem());
+        EjercicioRutina ej = new EjercicioRutina(idEjercicioSeleccionado, idRut,
+                txtNombreEjercicio.getText().trim(), (Integer) spnSeries.getValue(),
+                txtRepeticiones.getText().trim(), (Integer) spnDescanso.getValue());
+
+        if (ej.actualizar(cnx.con) > 0) {
             JOptionPane.showMessageDialog(this, "Ejercicio actualizado.");
             limpiarEjercicio();
             consultarEjercicios();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al actualizar ejercicio: " + e.getMessage());
         }
     }
 
@@ -754,29 +710,14 @@ public class JF_Entrenador extends javax.swing.JFrame {
         cnx.entablar(sql, tablaAsignaciones, 20, 40, 40);
     }
 
-   private void seleccionarAsignacionTabla() {
+    private void seleccionarAsignacionTabla() {
         int ren = tablaAsignaciones.getSelectedRow();
         if (ren < 0) {
             return;
         }
         DefaultTableModel m = (DefaultTableModel) tablaAsignaciones.getModel();
-
-        if (m.getValueAt(ren, 1) != null) {
-            try {
-                int idSocio = Integer.parseInt(m.getValueAt(ren, 1).toString().trim());
-                seleccionarItemPorId(cmbSocioAsignar, idSocio);
-            } catch (NumberFormatException ignored) {
-            }
-        }
-
-        if (m.getValueAt(ren, 2) != null) {
-            try {
-                int idRutina = Integer.parseInt(m.getValueAt(ren, 2).toString().trim());
-                seleccionarItemPorId(cmbRutinaAsignar, idRutina);
-            } catch (NumberFormatException ignored) {
-            }
-        }
-
+        seleccionarItemPorId(cmbSocioAsignar, Integer.parseInt(m.getValueAt(ren, 1).toString().trim()));
+        seleccionarItemPorId(cmbRutinaAsignar, Integer.parseInt(m.getValueAt(ren, 2).toString().trim()));
         if (m.getValueAt(ren, 4) != null) {
             cmbEstadoAsignacion.setSelectedItem(m.getValueAt(ren, 4).toString().trim());
         }
@@ -788,17 +729,12 @@ public class JF_Entrenador extends javax.swing.JFrame {
         if (idSocio <= 0 || idRut <= 0) {
             return;
         }
+        AsignacionRutina asig = new AsignacionRutina(0, idSocio, idRut,
+                cmbEstadoAsignacion.getSelectedItem().toString());
 
-        String sql = "INSERT INTO asignaciones_rutina (id_socio, id_rutina, fecha_asignacion, estado) VALUES (?, ?, CURDATE(), ?)";
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setInt(1, idSocio);
-            ps.setInt(2, idRut);
-            ps.setString(3, cmbEstadoAsignacion.getSelectedItem().toString());
-            ps.executeUpdate();
+        if (asig.asignar(cnx.con) > 0) {
             JOptionPane.showMessageDialog(this, "Rutina asignada.");
             consultarAsignaciones();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al asignar: " + e.getMessage());
         }
     }
 
@@ -809,20 +745,15 @@ public class JF_Entrenador extends javax.swing.JFrame {
             return;
         }
         int idAsig = Integer.parseInt(tablaAsignaciones.getModel().getValueAt(ren, 0).toString());
-        String estado = cmbEstadoAsignacion.getSelectedItem().toString();
+        AsignacionRutina asig = new AsignacionRutina(idAsig, 0, 0,
+                cmbEstadoAsignacion.getSelectedItem().toString());
 
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
-                "UPDATE asignaciones_rutina SET estado = ? WHERE id_asignacion = ?")) {
-            ps.setString(1, estado);
-            ps.setInt(2, idAsig);
-            ps.executeUpdate();
+        if (asig.actualizarEstado(cnx.con) > 0) {
             JOptionPane.showMessageDialog(this, "Estado actualizado.");
             consultarAsignaciones();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al actualizar estado: " + e.getMessage());
         }
     }
-    
+
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
