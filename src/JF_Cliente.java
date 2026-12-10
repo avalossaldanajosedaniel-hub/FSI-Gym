@@ -1,5 +1,6 @@
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -11,7 +12,6 @@ import java.awt.event.MouseEvent;
 import java.io.File;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.time.LocalDate;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
@@ -31,7 +31,8 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Ventana del módulo de Socios (JF_Cliente).
+ * Ventana del módulo de Socios (JF_Cliente): acceso exclusivo a los datos,
+ * membresía, rutinas y estadísticas del socio autenticado.
  */
 public class JF_Cliente extends javax.swing.JFrame {
 
@@ -39,8 +40,8 @@ public class JF_Cliente extends javax.swing.JFrame {
 
     private Conexion cnx;
     private int idUsuarioActual;
-    private Integer idSocioSeleccionado = null;
-    private Integer idUsuarioSeleccionado = null;
+    private int idSocioActual = -1;
+    private Integer idAsignacionSeleccionada = null;
     private ImageIcon fotoSocio = null;
     private boolean fotoModificada = false;
 
@@ -48,64 +49,60 @@ public class JF_Cliente extends javax.swing.JFrame {
     private JLabel lblUsuarioActivo;
     private JButton btnCerrarSesion;
 
-    // Pestaña 1: Gestión de Socios
+    // Pestaña 1: Mi Perfil y Membresía
     private JTabbedPane tabPrincipal;
-    private JButton btnConsultar;
-    private JButton btnInsertar;
-    private JButton btnActualizar;
-    private JButton btnBorrar;
-    private JButton btnLimpiar;
-    private JButton btnRenovarPlan;
-    private JTextField txtBuscar;
-    private JButton btnBuscar;
-    private JComboBox<String> cmbFiltroPlan;
-    private JButton btnFiltrarPlan;
-
     private JTextField txtUsername;
-    private JTextField txtPassword;
     private JTextField txtNombre;
-    private JComboBox<String> cmbPlan;
     private JTextField txtFechaNac;
     private JTextField txtObjetivo;
-    private JTextField txtFechaInicio;
-    private JTextField txtFechaVenc;
+    private JLabel lblPlanActual;
     private JLabel lblFoto;
     private JButton btnElegirFoto;
-    private JTable tablaSocios;
-
-    // Pestaña 2: Rutinas y Ejercicios
-    private JLabel lblSocioRutina;
-    private JButton btnVerVistaAsignaciones;
+    private JButton btnGuardarPerfil;
     private JButton btnActualizarObjetivoSP;
-    private JTable tablaRutinasSocio;
+    private JComboBox<String> cmbPlanRenovar;
+    private JButton btnRenovarPlanSP;
+    private JTable tablaPlanesCatalogo;
+
+    // Pestaña 2: Mis Rutinas y Ejercicios
+    private JComboBox<String> cmbRutinaDisponible;
+    private JButton btnInscribirRutina;
+    private JComboBox<String> cmbEstadoRutina;
+    private JButton btnActualizarEstado;
+    private JButton btnQuitarRutina;
+    private JTextField txtBuscarRutina;
+    private JButton btnBuscarRutina;
+    private JComboBox<String> cmbFiltroEstado;
+    private JButton btnFiltrarEstado;
+    private JButton btnVerTodasRutinas;
+    private JTable tablaMisRutinas;
     private JTable tablaEjercicios;
 
-    // Pestaña 3: Consultas y Estadísticas
-    private JButton btnEstPlan;
-    private JButton btnEstMes;
-    private JButton btnEstNivel;
+    // Pestaña 3: Mi Resumen y Estadísticas
     private JButton btnEstEstado;
-    private JButton btnVistaSocios;
-    private JButton btnPorVencer;
+    private JButton btnEstNivel;
+    private JButton btnVolumenEj;
+    private JButton btnEstMes;
+    private JButton btnMiFichaVista;
     private JTable tablaEstadisticas;
 
     /**
-     * Constructor por defecto para ejecución directa o desde el login.
+     * Constructor por defecto para pruebas directas de la ventana.
      */
     public JF_Cliente() {
         this(null, 0);
     }
 
     /**
-     * Constructor que permite reutilizar una conexión existente e identificar al usuario activo.
+     * Constructor usado desde FAcceso con la conexión activa y el id_usuario logueado.
      */
     public JF_Cliente(Conexion conexionExistente, int idUsuarioActual) {
         this.idUsuarioActual = idUsuarioActual;
         initComponents();
         construirInterfaz();
-        setTitle("MAMAGYM — Módulo de Socios");
-        setSize(1120, 720);
-        setMinimumSize(new Dimension(960, 620));
+        setTitle("MAMAGYM — Portal del Socio");
+        setSize(1100, 720);
+        setMinimumSize(new Dimension(940, 620));
         setLocationRelativeTo(null);
 
         if (conexionExistente != null && conexionExistente.con != null) {
@@ -118,10 +115,12 @@ public class JF_Cliente extends javax.swing.JFrame {
             }
         }
 
-        cargarPlanes();
-        cargarSocios();
+        resolverSocioActual();
+        cargarCombos();
+        cargarMiPerfil();
+        cargarCatalogoPlanes();
+        cargarMisRutinas();
         actualizarEtiquetaUsuario();
-        limpiarFormulario();
     }
 
     /**
@@ -159,9 +158,9 @@ public class JF_Cliente extends javax.swing.JFrame {
         tabPrincipal = new JTabbedPane();
         tabPrincipal.setFont(new Font("Segoe UI", Font.BOLD, 13));
         tabPrincipal.setBorder(BorderFactory.createEmptyBorder(4, 10, 10, 10));
-        tabPrincipal.addTab("Gestión de Socios", crearPestanaSocios());
-        tabPrincipal.addTab("Rutinas y Ejercicios", crearPestanaRutinas());
-        tabPrincipal.addTab("Consultas y Estadísticas", crearPestanaEstadisticas());
+        tabPrincipal.addTab("Mi Perfil y Membresía", crearPestanaPerfil());
+        tabPrincipal.addTab("Mis Rutinas y Ejercicios", crearPestanaMisRutinas());
+        tabPrincipal.addTab("Mi Resumen y Estadísticas", crearPestanaEstadisticas());
 
         getContentPane().add(tabPrincipal, BorderLayout.CENTER);
         revalidate();
@@ -177,11 +176,11 @@ public class JF_Cliente extends javax.swing.JFrame {
         panelTitulos.setOpaque(false);
         panelTitulos.setLayout(new BoxLayout(panelTitulos, BoxLayout.Y_AXIS));
 
-        JLabel lblTitulo = new JLabel("MAMAGYM — Módulo de Socios");
+        JLabel lblTitulo = new JLabel("MAMAGYM — Portal del Socio");
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 20));
         lblTitulo.setForeground(Color.WHITE);
 
-        JLabel lblSubtitulo = new JLabel("Gestión de socios, rutinas asignadas y estadísticas");
+        JLabel lblSubtitulo = new JLabel("Mi membresía, mis rutinas asignadas y progreso personal");
         lblSubtitulo.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         lblSubtitulo.setForeground(new Color(195, 214, 234));
 
@@ -191,7 +190,7 @@ public class JF_Cliente extends javax.swing.JFrame {
         JPanel panelDerecho = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 4));
         panelDerecho.setOpaque(false);
 
-        lblUsuarioActivo = new JLabel("Usuario: Cargando...");
+        lblUsuarioActivo = new JLabel("Socio: Cargando...");
         lblUsuarioActivo.setFont(new Font("Segoe UI", Font.BOLD, 12));
         lblUsuarioActivo.setForeground(Color.WHITE);
 
@@ -206,124 +205,82 @@ public class JF_Cliente extends javax.swing.JFrame {
         return panelEncabezado;
     }
 
-    private JPanel crearPestanaSocios() {
-        JPanel panelSocios = new JPanel(new BorderLayout(8, 8));
-        panelSocios.setBackground(new Color(245, 247, 250));
-        panelSocios.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+    private JPanel crearPestanaPerfil() {
+        JPanel panelPerfil = new JPanel(new BorderLayout(8, 10));
+        panelPerfil.setBackground(new Color(245, 247, 250));
+        panelPerfil.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JPanel panelSuperior = new JPanel(new BorderLayout(6, 6));
-        panelSuperior.setOpaque(false);
-
-        JPanel panelBarras = new JPanel();
-        panelBarras.setOpaque(false);
-        panelBarras.setLayout(new BoxLayout(panelBarras, BoxLayout.Y_AXIS));
-        panelBarras.add(crearBarraAcciones());
-        panelBarras.add(crearBarraFiltros());
-
-        panelSuperior.add(panelBarras, BorderLayout.NORTH);
-        panelSuperior.add(crearFormularioSocio(), BorderLayout.CENTER);
-
-        tablaSocios = crearTablaSoloLectura(75);
-        tablaSocios.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mousePressed(MouseEvent evt) {
-                seleccionarSocioTabla();
-            }
-        });
-
-        JScrollPane scrollTabla = new JScrollPane(tablaSocios);
-        scrollTabla.setBorder(BorderFactory.createTitledBorder("Socios registrados"));
-
-        panelSocios.add(panelSuperior, BorderLayout.NORTH);
-        panelSocios.add(scrollTabla, BorderLayout.CENTER);
-        return panelSocios;
-    }
-
-    private JPanel crearBarraAcciones() {
-        JPanel panelAcciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        panelAcciones.setOpaque(false);
-
-        btnConsultar = crearBoton("Consultar", new Color(29, 78, 137));
-        btnInsertar = crearBoton("Insertar", new Color(33, 128, 82));
-        btnActualizar = crearBoton("Actualizar", new Color(204, 132, 24));
-        btnBorrar = crearBoton("Eliminar", new Color(185, 55, 55));
-        btnLimpiar = crearBoton("Limpiar", new Color(96, 110, 124));
-        btnRenovarPlan = crearBoton("Renovar Plan (SP)", new Color(102, 65, 155));
-
-        btnConsultar.addActionListener(evt -> cargarSocios());
-        btnInsertar.addActionListener(evt -> insertarSocio());
-        btnActualizar.addActionListener(evt -> actualizarSocio());
-        btnBorrar.addActionListener(evt -> borrarSocio());
-        btnLimpiar.addActionListener(evt -> limpiarFormulario());
-        btnRenovarPlan.addActionListener(evt -> renovarPlanSP());
-
-        panelAcciones.add(btnConsultar);
-        panelAcciones.add(btnInsertar);
-        panelAcciones.add(btnActualizar);
-        panelAcciones.add(btnBorrar);
-        panelAcciones.add(btnLimpiar);
-        panelAcciones.add(btnRenovarPlan);
-        return panelAcciones;
-    }
-
-    private JPanel crearBarraFiltros() {
-        JPanel panelFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        panelFiltros.setOpaque(false);
-
-        txtBuscar = new JTextField(18);
-        btnBuscar = crearBoton("Buscar", new Color(41, 102, 163));
-        cmbFiltroPlan = new JComboBox<>(new String[]{"Todos"});
-        cmbFiltroPlan.setPreferredSize(new Dimension(170, 28));
-        btnFiltrarPlan = crearBoton("Filtrar", new Color(41, 102, 163));
-
-        btnBuscar.addActionListener(evt -> buscarPorNombre());
-        btnFiltrarPlan.addActionListener(evt -> filtrarPorPlan());
-
-        panelFiltros.add(new JLabel("Buscar nombre:"));
-        panelFiltros.add(txtBuscar);
-        panelFiltros.add(btnBuscar);
-        panelFiltros.add(new JLabel("Plan:"));
-        panelFiltros.add(cmbFiltroPlan);
-        panelFiltros.add(btnFiltrarPlan);
-        return panelFiltros;
-    }
-
-    private JPanel crearFormularioSocio() {
-        JPanel panelFormulario = new JPanel(new BorderLayout(16, 8));
-        panelFormulario.setBackground(Color.WHITE);
-        panelFormulario.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder("Datos del Socio"),
-                BorderFactory.createEmptyBorder(6, 10, 8, 10)
+        JPanel panelDatos = new JPanel(new BorderLayout(16, 8));
+        panelDatos.setBackground(Color.WHITE);
+        panelDatos.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder("Mi Perfil y Membresía Actual"),
+                BorderFactory.createEmptyBorder(8, 12, 10, 12)
         ));
 
         JPanel panelCampos = new JPanel(new GridBagLayout());
         panelCampos.setOpaque(false);
 
-        txtUsername = new JTextField(16);
-        txtPassword = new JTextField(16);
-        txtNombre = new JTextField(16);
-        cmbPlan = new JComboBox<>();
+        txtUsername = new JTextField(18);
+        txtUsername.setEditable(false);
+        txtUsername.setBackground(new Color(241, 245, 249));
+
+        txtNombre = new JTextField(22);
+        txtNombre.setEditable(false);
+        txtNombre.setBackground(new Color(241, 245, 249));
+
         txtFechaNac = new JTextField(16);
-        txtObjetivo = new JTextField(16);
-        txtFechaInicio = new JTextField(16);
-        txtFechaVenc = new JTextField(16);
+        txtObjetivo = new JTextField(22);
+
+        lblPlanActual = new JLabel("Plan: —");
+        lblPlanActual.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblPlanActual.setForeground(new Color(13, 71, 161));
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(4, 6, 4, 10);
+        gbc.insets = new Insets(5, 6, 5, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.WEST;
 
         agregarCampoFormulario(panelCampos, gbc, 0, 0, "Usuario:", txtUsername);
-        agregarCampoFormulario(panelCampos, gbc, 2, 0, "Contraseña:", txtPassword);
+        agregarCampoFormulario(panelCampos, gbc, 2, 0, "Nombre completo:", txtNombre);
 
-        agregarCampoFormulario(panelCampos, gbc, 0, 1, "Nombre completo:", txtNombre);
-        agregarCampoFormulario(panelCampos, gbc, 2, 1, "Plan:", cmbPlan);
+        agregarCampoFormulario(panelCampos, gbc, 0, 1, "Fecha nac. (AAAA-MM-DD):", txtFechaNac);
+        agregarCampoFormulario(panelCampos, gbc, 2, 1, "Mi objetivo:", txtObjetivo);
 
-        agregarCampoFormulario(panelCampos, gbc, 0, 2, "Fecha nac. (AAAA-MM-DD):", txtFechaNac);
-        agregarCampoFormulario(panelCampos, gbc, 2, 2, "Objetivo:", txtObjetivo);
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.weightx = 0;
+        panelCampos.add(new JLabel("Membresía:"), gbc);
+        gbc.gridx = 1;
+        gbc.gridwidth = 3;
+        gbc.weightx = 1.0;
+        panelCampos.add(lblPlanActual, gbc);
+        gbc.gridwidth = 1;
 
-        agregarCampoFormulario(panelCampos, gbc, 0, 3, "Inicio plan (AAAA-MM-DD):", txtFechaInicio);
-        agregarCampoFormulario(panelCampos, gbc, 2, 3, "Vencimiento (AAAA-MM-DD):", txtFechaVenc);
+        JPanel panelAccionesPerfil = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        panelAccionesPerfil.setOpaque(false);
+
+        btnGuardarPerfil = crearBoton("Guardar Perfil", new Color(33, 128, 82));
+        btnActualizarObjetivoSP = crearBoton("Actualizar Objetivo (SP)", new Color(102, 65, 155));
+        cmbPlanRenovar = new JComboBox<>();
+        cmbPlanRenovar.setPreferredSize(new Dimension(200, 28));
+        btnRenovarPlanSP = crearBoton("Renovar / Cambiar Plan (SP)", new Color(29, 78, 137));
+
+        btnGuardarPerfil.addActionListener(evt -> guardarPerfilPropio());
+        btnActualizarObjetivoSP.addActionListener(evt -> actualizarObjetivoSP());
+        btnRenovarPlanSP.addActionListener(evt -> renovarPlanSP());
+
+        panelAccionesPerfil.add(btnGuardarPerfil);
+        panelAccionesPerfil.add(btnActualizarObjetivoSP);
+        panelAccionesPerfil.add(new JLabel("Elegir plan:"));
+        panelAccionesPerfil.add(cmbPlanRenovar);
+        panelAccionesPerfil.add(btnRenovarPlanSP);
+
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 4;
+        gbc.weightx = 1.0;
+        panelCampos.add(panelAccionesPerfil, gbc);
+        gbc.gridwidth = 1;
 
         JPanel panelFoto = new JPanel(new BorderLayout(4, 6));
         panelFoto.setOpaque(false);
@@ -334,67 +291,99 @@ public class JF_Cliente extends javax.swing.JFrame {
         lblFoto.setBackground(new Color(248, 250, 252));
         lblFoto.setBorder(BorderFactory.createLineBorder(new Color(180, 190, 200)));
 
-        btnElegirFoto = crearBoton("Elegir foto", new Color(55, 95, 145));
+        btnElegirFoto = crearBoton("Cambiar foto", new Color(55, 95, 145));
         btnElegirFoto.addActionListener(evt -> elegirFoto());
 
         panelFoto.add(lblFoto, BorderLayout.CENTER);
         panelFoto.add(btnElegirFoto, BorderLayout.SOUTH);
 
-        panelFormulario.add(panelCampos, BorderLayout.CENTER);
-        panelFormulario.add(panelFoto, BorderLayout.EAST);
-        return panelFormulario;
+        panelDatos.add(panelCampos, BorderLayout.CENTER);
+        panelDatos.add(panelFoto, BorderLayout.EAST);
+
+        tablaPlanesCatalogo = crearTablaSoloLectura(28);
+        JScrollPane scrollPlanes = new JScrollPane(tablaPlanesCatalogo);
+        scrollPlanes.setBorder(BorderFactory.createTitledBorder("Catálogo de planes disponibles en el gimnasio"));
+
+        panelPerfil.add(panelDatos, BorderLayout.NORTH);
+        panelPerfil.add(scrollPlanes, BorderLayout.CENTER);
+        return panelPerfil;
     }
 
-    private void agregarCampoFormulario(JPanel panel, GridBagConstraints gbc, int col, int row, String etiqueta, java.awt.Component campo) {
-        gbc.gridx = col;
-        gbc.gridy = row;
-        gbc.weightx = 0;
-        panel.add(new JLabel(etiqueta), gbc);
-
-        gbc.gridx = col + 1;
-        gbc.weightx = 1.0;
-        panel.add(campo, gbc);
-    }
-
-    private JPanel crearPestanaRutinas() {
+    private JPanel crearPestanaMisRutinas() {
         JPanel panelRutinas = new JPanel(new BorderLayout(8, 8));
         panelRutinas.setBackground(new Color(245, 247, 250));
         panelRutinas.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
 
-        JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        JPanel panelSuperior = new JPanel();
         panelSuperior.setOpaque(false);
+        panelSuperior.setLayout(new BoxLayout(panelSuperior, BoxLayout.Y_AXIS));
 
-        lblSocioRutina = new JLabel("Selecciona un socio en la pestaña Gestión de Socios para ver sus rutinas.");
-        lblSocioRutina.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        JPanel panelCrud = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        panelCrud.setOpaque(false);
 
-        btnVerVistaAsignaciones = crearBoton("Ver todas (Vista)", new Color(29, 78, 137));
-        btnActualizarObjetivoSP = crearBoton("Actualizar Objetivo (SP)", new Color(102, 65, 155));
+        cmbRutinaDisponible = new JComboBox<>();
+        cmbRutinaDisponible.setPreferredSize(new Dimension(260, 28));
+        btnInscribirRutina = crearBoton("Inscribirme a Rutina", new Color(33, 128, 82));
+        cmbEstadoRutina = new JComboBox<>(new String[]{"Activa", "Completada", "Pausada"});
+        cmbEstadoRutina.setPreferredSize(new Dimension(120, 28));
+        btnActualizarEstado = crearBoton("Actualizar Estado", new Color(204, 132, 24));
+        btnQuitarRutina = crearBoton("Quitar Rutina", new Color(185, 55, 55));
 
-        btnVerVistaAsignaciones.addActionListener(evt -> verVistaAsignaciones());
-        btnActualizarObjetivoSP.addActionListener(evt -> actualizarObjetivoSP());
+        btnInscribirRutina.addActionListener(evt -> inscribirRutina());
+        btnActualizarEstado.addActionListener(evt -> actualizarEstadoRutina());
+        btnQuitarRutina.addActionListener(evt -> quitarRutina());
 
-        panelSuperior.add(lblSocioRutina);
-        panelSuperior.add(btnVerVistaAsignaciones);
-        panelSuperior.add(btnActualizarObjetivoSP);
+        panelCrud.add(new JLabel("Rutina:"));
+        panelCrud.add(cmbRutinaDisponible);
+        panelCrud.add(btnInscribirRutina);
+        panelCrud.add(new JLabel("Estado:"));
+        panelCrud.add(cmbEstadoRutina);
+        panelCrud.add(btnActualizarEstado);
+        panelCrud.add(btnQuitarRutina);
 
-        tablaRutinasSocio = crearTablaSoloLectura(75);
-        tablaRutinasSocio.addMouseListener(new MouseAdapter() {
+        JPanel panelFiltros = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        panelFiltros.setOpaque(false);
+
+        txtBuscarRutina = new JTextField(16);
+        btnBuscarRutina = crearBoton("Buscar", new Color(41, 102, 163));
+        cmbFiltroEstado = new JComboBox<>(new String[]{"Todos", "Activa", "Completada", "Pausada"});
+        cmbFiltroEstado.setPreferredSize(new Dimension(130, 28));
+        btnFiltrarEstado = crearBoton("Filtrar", new Color(41, 102, 163));
+        btnVerTodasRutinas = crearBoton("Ver Todas", new Color(29, 78, 137));
+
+        btnBuscarRutina.addActionListener(evt -> buscarMisRutinas());
+        btnFiltrarEstado.addActionListener(evt -> filtrarMisRutinasPorEstado());
+        btnVerTodasRutinas.addActionListener(evt -> cargarMisRutinas());
+
+        panelFiltros.add(new JLabel("Buscar rutina:"));
+        panelFiltros.add(txtBuscarRutina);
+        panelFiltros.add(btnBuscarRutina);
+        panelFiltros.add(new JLabel("Filtrar estado:"));
+        panelFiltros.add(cmbFiltroEstado);
+        panelFiltros.add(btnFiltrarEstado);
+        panelFiltros.add(btnVerTodasRutinas);
+
+        panelSuperior.add(panelCrud);
+        panelSuperior.add(panelFiltros);
+
+        tablaMisRutinas = crearTablaSoloLectura(75);
+        tablaMisRutinas.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent evt) {
-                seleccionarRutinaSocio();
+                seleccionarMiRutinaTabla();
             }
         });
 
         tablaEjercicios = crearTablaSoloLectura(26);
 
-        JScrollPane scrollRutinas = new JScrollPane(tablaRutinasSocio);
-        scrollRutinas.setBorder(BorderFactory.createTitledBorder("Rutinas asignadas"));
+        JScrollPane scrollRutinas = new JScrollPane(tablaMisRutinas);
+        scrollRutinas.setBorder(BorderFactory.createTitledBorder("Mis rutinas asignadas"));
 
         JScrollPane scrollEjercicios = new JScrollPane(tablaEjercicios);
         scrollEjercicios.setBorder(BorderFactory.createTitledBorder("Ejercicios de la rutina seleccionada"));
 
         JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, scrollRutinas, scrollEjercicios);
-        split.setResizeWeight(0.55);
+        split.setResizeWeight(0.58);
 
         panelRutinas.add(panelSuperior, BorderLayout.NORTH);
         panelRutinas.add(split, BorderLayout.CENTER);
@@ -409,34 +398,42 @@ public class JF_Cliente extends javax.swing.JFrame {
         JPanel panelBotones = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
         panelBotones.setOpaque(false);
 
-        btnEstPlan = crearBoton("Socios e Ingresos por Plan", new Color(29, 78, 137));
-        btnEstMes = crearBoton("Socios por Mes", new Color(29, 78, 137));
-        btnEstNivel = crearBoton("Rutinas por Nivel", new Color(41, 102, 163));
-        btnEstEstado = crearBoton("Asignaciones por Estado", new Color(41, 102, 163));
-        btnVistaSocios = crearBoton("Vista: Socios y Planes", new Color(33, 128, 82));
-        btnPorVencer = crearBoton("Vista: Por Vencer 30d", new Color(204, 132, 24));
+        btnEstEstado = crearBoton("Mis Rutinas por Estado", new Color(29, 78, 137));
+        btnEstNivel = crearBoton("Mis Rutinas por Nivel", new Color(41, 102, 163));
+        btnVolumenEj = crearBoton("Volumen de Ejercicios", new Color(41, 102, 163));
+        btnEstMes = crearBoton("Mis Rutinas por Mes", new Color(29, 78, 137));
+        btnMiFichaVista = crearBoton("Mi Ficha de Membresía (Vista)", new Color(33, 128, 82));
 
-        btnEstPlan.addActionListener(evt -> mostrarEstadisticaPlan());
-        btnEstMes.addActionListener(evt -> mostrarEstadisticaMes());
-        btnEstNivel.addActionListener(evt -> mostrarEstadisticaNivel());
-        btnEstEstado.addActionListener(evt -> mostrarEstadisticaEstado());
-        btnVistaSocios.addActionListener(evt -> mostrarVistaSociosPlanes());
-        btnPorVencer.addActionListener(evt -> mostrarSociosPorVencer());
+        btnEstEstado.addActionListener(evt -> mostrarMisEstadisticasEstado());
+        btnEstNivel.addActionListener(evt -> mostrarMisEstadisticasNivel());
+        btnVolumenEj.addActionListener(evt -> mostrarMiVolumenEjercicios());
+        btnEstMes.addActionListener(evt -> mostrarMisRutinasPorMes());
+        btnMiFichaVista.addActionListener(evt -> mostrarMiFichaVista());
 
-        panelBotones.add(btnEstPlan);
-        panelBotones.add(btnEstMes);
-        panelBotones.add(btnEstNivel);
         panelBotones.add(btnEstEstado);
-        panelBotones.add(btnVistaSocios);
-        panelBotones.add(btnPorVencer);
+        panelBotones.add(btnEstNivel);
+        panelBotones.add(btnVolumenEj);
+        panelBotones.add(btnEstMes);
+        panelBotones.add(btnMiFichaVista);
 
-        tablaEstadisticas = crearTablaSoloLectura(60);
+        tablaEstadisticas = crearTablaSoloLectura(28);
         JScrollPane scrollEst = new JScrollPane(tablaEstadisticas);
-        scrollEst.setBorder(BorderFactory.createTitledBorder("Resultados de consultas y vistas"));
+        scrollEst.setBorder(BorderFactory.createTitledBorder("Resultados personales"));
 
         panelEstadisticas.add(panelBotones, BorderLayout.NORTH);
         panelEstadisticas.add(scrollEst, BorderLayout.CENTER);
         return panelEstadisticas;
+    }
+
+    private void agregarCampoFormulario(JPanel panel, GridBagConstraints gbc, int col, int row, String etiqueta, Component campo) {
+        gbc.gridx = col;
+        gbc.gridy = row;
+        gbc.weightx = 0;
+        panel.add(new JLabel(etiqueta), gbc);
+
+        gbc.gridx = col + 1;
+        gbc.weightx = 1.0;
+        panel.add(campo, gbc);
     }
 
     private JButton crearBoton(String texto, Color fondo) {
@@ -461,9 +458,32 @@ public class JF_Cliente extends javax.swing.JFrame {
         return tabla;
     }
 
+    private void resolverSocioActual() {
+        String sql = idUsuarioActual > 0
+                ? "SELECT id_socio, id_usuario FROM socios WHERE id_usuario = ? LIMIT 1"
+                : "SELECT id_socio, id_usuario FROM socios ORDER BY id_socio LIMIT 1";
+        try (PreparedStatement ps = cnx.con.prepareStatement(sql)) {
+            if (idUsuarioActual > 0) {
+                ps.setInt(1, idUsuarioActual);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    idSocioActual = rs.getInt("id_socio");
+                    idUsuarioActual = rs.getInt("id_usuario");
+                }
+            }
+        } catch (Exception e) {
+            System.out.println("Error al resolver socio activo: " + e.getMessage());
+        }
+
+        if (idSocioActual <= 0) {
+            JOptionPane.showMessageDialog(this, "No se encontró un perfil de socio asociado a esta cuenta.");
+        }
+    }
+
     private void actualizarEtiquetaUsuario() {
         if (idUsuarioActual <= 0) {
-            lblUsuarioActivo.setText("Usuario: Sesión de prueba (Módulo Socios)");
+            lblUsuarioActivo.setText("Socio: Sin perfil");
             return;
         }
         String sql = "SELECT username, nombre_rol\n"
@@ -475,7 +495,7 @@ public class JF_Cliente extends javax.swing.JFrame {
             ps.setInt(1, idUsuarioActual);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
-                    lblUsuarioActivo.setText("Usuario: " + rs.getString("username") + " (" + rs.getString("nombre_rol") + ")");
+                    lblUsuarioActivo.setText("Socio: " + rs.getString("username") + " (" + rs.getString("nombre_rol") + ")");
                 }
             }
         } catch (Exception e) {
@@ -483,115 +503,128 @@ public class JF_Cliente extends javax.swing.JFrame {
         }
     }
 
-    private void cargarPlanes() {
-        cmbPlan.removeAllItems();
+    private void cargarCombos() {
+        cmbPlanRenovar.removeAllItems();
         try (PreparedStatement ps = cnx.con.prepareStatement(QueriesSocios.PLANES_COMBO);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                cmbPlan.addItem(rs.getString(1));
+                cmbPlanRenovar.addItem(rs.getString(1));
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Error al cargar planes: " + e.getMessage());
+            System.out.println("Error al cargar planes: " + e.getMessage());
         }
 
-        cnx.seleccionar(QueriesSocios.NOMBRES_PLANES, cmbFiltroPlan);
+        cmbRutinaDisponible.removeAllItems();
+        try (PreparedStatement ps = cnx.con.prepareStatement(QueriesSocios.RUTINAS_COMBO);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                cmbRutinaDisponible.addItem(rs.getString(1));
+            }
+        } catch (Exception e) {
+            System.out.println("Error al cargar rutinas disponibles: " + e.getMessage());
+        }
     }
 
-    private void cargarSocios() {
-        cnx.entablar(QueriesSocios.TODOS_SOCIOS_CON_FOTO, tablaSocios);
-    }
-
-    private void seleccionarSocioTabla() {
-        int ren = tablaSocios.getSelectedRow();
-        if (ren < 0) {
+    private void cargarMiPerfil() {
+        if (idSocioActual <= 0) {
             return;
         }
-        DefaultTableModel m = (DefaultTableModel) tablaSocios.getModel();
-        if (m.getColumnCount() < 8 || m.getValueAt(ren, 0) == null) {
-            return;
-        }
-
-        idSocioSeleccionado = Integer.parseInt(m.getValueAt(ren, 0).toString());
-        idUsuarioSeleccionado = Integer.parseInt(m.getValueAt(ren, 1).toString());
-
-        String nombre = valorCelda(m, ren, 2);
-        String nombrePlan = valorCelda(m, ren, 3);
-        String objetivo = valorCelda(m, ren, 4);
-        String fechaIni = valorCelda(m, ren, 5);
-        String fechaVenc = valorCelda(m, ren, 6);
-
-        txtNombre.setText(nombre);
-        txtObjetivo.setText(objetivo);
-        txtFechaInicio.setText(fechaIni);
-        txtFechaVenc.setText(fechaVenc);
-        txtPassword.setText("");
-        seleccionarPlanEnCombo(nombrePlan);
-        cargarDatosExtraSocio(idSocioSeleccionado);
-
-        fotoModificada = false;
-        Object valFoto = m.getValueAt(ren, 7);
-        if (valFoto instanceof ImageIcon icon && icon.getIconWidth() > 0) {
-            fotoSocio = icon;
-            lblFoto.setText("");
-            lblFoto.setIcon(new ImageIcon(Conexion.escalarImagen(icon.getImage(), 130, 145)));
-        } else {
-            fotoSocio = null;
-            lblFoto.setIcon(null);
-            lblFoto.setText("Sin foto");
-        }
-
-        cnx.entablar(String.format(QueriesSocios.RUTINAS_DE_SOCIO, idSocioSeleccionado), tablaRutinasSocio);
-        lblSocioRutina.setText("Rutinas de: " + nombre + " (ID " + idSocioSeleccionado + ")");
-        limpiarTabla(tablaEjercicios);
-    }
-
-    private void cargarDatosExtraSocio(int idSocio) {
-        String sql = "SELECT username, fecha_nacimiento\n"
+        String sql = "SELECT username, nombre_completo, fecha_nacimiento, objetivo, nombre_plan, "
+                + "fecha_inicio_plan, fecha_vencimiento_plan, DATEDIFF(fecha_vencimiento_plan, CURDATE()) AS dias_restantes, foto\n"
                 + "FROM socios\n"
                 + "JOIN usuarios\n"
                 + "ON socios.id_usuario = usuarios.id_usuario\n"
+                + "JOIN planes\n"
+                + "ON socios.id_plan = planes.id_plan\n"
                 + "WHERE id_socio = ?";
         try (PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setInt(1, idSocio);
+            ps.setInt(1, idSocioActual);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     txtUsername.setText(rs.getString("username") != null ? rs.getString("username") : "");
+                    txtNombre.setText(rs.getString("nombre_completo") != null ? rs.getString("nombre_completo") : "");
                     txtFechaNac.setText(rs.getString("fecha_nacimiento") != null ? rs.getString("fecha_nacimiento") : "");
+                    txtObjetivo.setText(rs.getString("objetivo") != null ? rs.getString("objetivo") : "");
+
+                    String plan = rs.getString("nombre_plan");
+                    String fIni = rs.getString("fecha_inicio_plan");
+                    String fVenc = rs.getString("fecha_vencimiento_plan");
+                    int dias = rs.getInt("dias_restantes");
+                    String estatus = dias < 0 ? "Vencido" : (dias <= 7 ? "Por vencer" : "Vigente");
+                    lblPlanActual.setText(plan + "  |  Inicio: " + fIni + "  |  Vence: " + fVenc
+                            + "  |  Días restantes: " + dias + " (" + estatus + ")");
+
+                    seleccionarPlanEnCombo(plan);
+
+                    byte[] bytesFoto = rs.getBytes("foto");
+                    fotoModificada = false;
+                    if (bytesFoto != null && bytesFoto.length > 0) {
+                        fotoSocio = new ImageIcon(bytesFoto);
+                        lblFoto.setText("");
+                        lblFoto.setIcon(new ImageIcon(Conexion.escalarImagen(fotoSocio.getImage(), 130, 145)));
+                    } else {
+                        fotoSocio = null;
+                        lblFoto.setIcon(null);
+                        lblFoto.setText("Sin foto");
+                    }
                 }
             }
         } catch (Exception e) {
-            System.out.println("Error al cargar datos extra del socio: " + e.getMessage());
+            JOptionPane.showMessageDialog(this, "Error al cargar mi perfil: " + e.getMessage());
         }
     }
 
     private void seleccionarPlanEnCombo(String nombrePlan) {
-        for (int i = 0; i < cmbPlan.getItemCount(); i++) {
-            String item = cmbPlan.getItemAt(i);
+        if (nombrePlan == null) {
+            return;
+        }
+        for (int i = 0; i < cmbPlanRenovar.getItemCount(); i++) {
+            String item = cmbPlanRenovar.getItemAt(i);
             if (item != null && item.endsWith(" - " + nombrePlan)) {
-                cmbPlan.setSelectedIndex(i);
+                cmbPlanRenovar.setSelectedIndex(i);
                 return;
             }
         }
     }
 
-    private void seleccionarRutinaSocio() {
-        int ren = tablaRutinasSocio.getSelectedRow();
+    private void cargarCatalogoPlanes() {
+        cnx.entablar(QueriesSocios.CATALOGO_PLANES, tablaPlanesCatalogo);
+    }
+
+    private void cargarMisRutinas() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        idAsignacionSeleccionada = null;
+        int ok = cnx.entablar(String.format(QueriesSocios.MIS_RUTINAS_VISTA, idSocioActual), tablaMisRutinas);
+        if (ok == 0) {
+            cnx.entablar(String.format(QueriesSocios.RUTINAS_DE_SOCIO, idSocioActual), tablaMisRutinas);
+        }
+        limpiarTabla(tablaEjercicios);
+    }
+
+    private void seleccionarMiRutinaTabla() {
+        int ren = tablaMisRutinas.getSelectedRow();
         if (ren < 0) {
             return;
         }
-        DefaultTableModel m = (DefaultTableModel) tablaRutinasSocio.getModel();
-        int colIdRutina = -1;
-        for (int c = 0; c < m.getColumnCount(); c++) {
-            if ("ID_RUTINA".equalsIgnoreCase(m.getColumnName(c))) {
-                colIdRutina = c;
-                break;
-            }
+        DefaultTableModel m = (DefaultTableModel) tablaMisRutinas.getModel();
+
+        int colIdAsig = buscarColumna(m, "ID_ASIGNACION");
+        if (colIdAsig >= 0 && m.getValueAt(ren, colIdAsig) != null) {
+            idAsignacionSeleccionada = Integer.parseInt(m.getValueAt(ren, colIdAsig).toString());
         }
-        if (colIdRutina < 0 || m.getValueAt(ren, colIdRutina) == null) {
-            return;
+
+        int colEstado = buscarColumna(m, "ESTADO");
+        if (colEstado >= 0 && m.getValueAt(ren, colEstado) != null) {
+            cmbEstadoRutina.setSelectedItem(m.getValueAt(ren, colEstado).toString());
         }
-        int idRutina = Integer.parseInt(m.getValueAt(ren, colIdRutina).toString());
-        cnx.entablar(String.format(QueriesSocios.EJERCICIOS_POR_RUTINA, idRutina), tablaEjercicios);
+
+        int colIdRutina = buscarColumna(m, "ID_RUTINA");
+        if (colIdRutina >= 0 && m.getValueAt(ren, colIdRutina) != null) {
+            int idRutina = Integer.parseInt(m.getValueAt(ren, colIdRutina).toString());
+            cnx.entablar(String.format(QueriesSocios.EJERCICIOS_POR_RUTINA, idRutina), tablaEjercicios);
+        }
     }
 
     private void elegirFoto() {
@@ -605,27 +638,194 @@ public class JF_Cliente extends javax.swing.JFrame {
         }
     }
 
-    private void limpiarFormulario() {
-        idSocioSeleccionado = null;
-        idUsuarioSeleccionado = null;
-        fotoSocio = null;
-        fotoModificada = false;
+    private void guardarPerfilPropio() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        Socio socio = new Socio();
+        socio.idSocio = idSocioActual;
+        socio.idUsuario = idUsuarioActual;
+        socio.fechaNacimiento = txtFechaNac.getText().trim();
+        socio.objetivo = txtObjetivo.getText().trim();
+        socio.foto = fotoSocio;
 
-        txtUsername.setText("");
-        txtPassword.setText("");
-        txtNombre.setText("");
-        txtFechaNac.setText("");
-        txtObjetivo.setText("");
-        txtFechaInicio.setText(LocalDate.now().toString());
-        txtFechaVenc.setText(LocalDate.now().plusDays(30).toString());
+        if (socio.actualizarPerfilPropio(cnx.con, cnx, fotoModificada) == 1) {
+            JOptionPane.showMessageDialog(this, "Tu perfil se actualizó correctamente.");
+            cargarMiPerfil();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar tu perfil. Verifica el formato de fecha (AAAA-MM-DD).");
+        }
+    }
 
-        if (cmbPlan.getItemCount() > 0) {
-            cmbPlan.setSelectedIndex(0);
+    private void actualizarObjetivoSP() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        String nuevoObjetivo = JOptionPane.showInputDialog(this,
+                "Nuevo objetivo personal:",
+                txtObjetivo.getText().trim());
+        if (nuevoObjetivo == null) {
+            return;
         }
 
-        lblFoto.setIcon(null);
-        lblFoto.setText("Sin foto");
-        tablaSocios.clearSelection();
+        String[] res = Socio.actualizarObjetivoSP(cnx.con, idSocioActual, nuevoObjetivo);
+        JOptionPane.showMessageDialog(this, res[1]);
+        if ("1".equals(res[0])) {
+            cargarMiPerfil();
+        }
+    }
+
+    private void renovarPlanSP() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        int idPlan = extraerIdCombo(cmbPlanRenovar);
+        if (idPlan <= 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un plan válido.");
+            return;
+        }
+
+        String[] res = Socio.renovarPlanSP(cnx.con, idSocioActual, idPlan);
+        JOptionPane.showMessageDialog(this, res[1]);
+        if ("1".equals(res[0])) {
+            cargarMiPerfil();
+        }
+    }
+
+    private void inscribirRutina() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        int idRutina = extraerIdCombo(cmbRutinaDisponible);
+        if (idRutina <= 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona una rutina válida.");
+            return;
+        }
+
+        AsignacionRutina asig = new AsignacionRutina(0, idSocioActual, idRutina, "Activa");
+        if (asig.asignar(cnx.con) == 1) {
+            JOptionPane.showMessageDialog(this, "Te inscribiste a la rutina correctamente.");
+            cargarMisRutinas();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo realizar la inscripción a la rutina.");
+        }
+    }
+
+    private void actualizarEstadoRutina() {
+        if (idAsignacionSeleccionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una de tus rutinas en la tabla.");
+            return;
+        }
+        String estado = cmbEstadoRutina.getSelectedItem() != null
+                ? cmbEstadoRutina.getSelectedItem().toString()
+                : "Activa";
+
+        AsignacionRutina asig = new AsignacionRutina(idAsignacionSeleccionada, idSocioActual, 0, estado);
+        if (asig.actualizarEstado(cnx.con) == 1) {
+            JOptionPane.showMessageDialog(this, "Estado de tu rutina actualizado.");
+            cargarMisRutinas();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo actualizar el estado de la rutina.");
+        }
+    }
+
+    private void quitarRutina() {
+        if (idAsignacionSeleccionada == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una de tus rutinas en la tabla para quitarla.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "¿Quitar esta rutina de tu lista?",
+                "Confirmar",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        AsignacionRutina asig = new AsignacionRutina(idAsignacionSeleccionada, idSocioActual, 0, "");
+        if (asig.borrar(cnx.con) == 1) {
+            JOptionPane.showMessageDialog(this, "Rutina quitada de tu lista.");
+            cargarMisRutinas();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo quitar la rutina.");
+        }
+    }
+
+    private void buscarMisRutinas() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        String texto = txtBuscarRutina.getText().trim();
+        if (texto.isEmpty()) {
+            cargarMisRutinas();
+            return;
+        }
+        int ok = cnx.entablar(String.format(QueriesSocios.MIS_RUTINAS_BUSCAR, idSocioActual, escaparSql(texto)), tablaMisRutinas);
+        if (ok == 1) {
+            limpiarTabla(tablaEjercicios);
+        } else {
+            avisarSiFaltaSql(ok, "v_asignaciones_socios");
+        }
+    }
+
+    private void filtrarMisRutinasPorEstado() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        Object sel = cmbFiltroEstado.getSelectedItem();
+        String estado = sel != null ? sel.toString() : "Todos";
+        if ("Todos".equalsIgnoreCase(estado)) {
+            cargarMisRutinas();
+            return;
+        }
+        int ok = cnx.entablar(String.format(QueriesSocios.MIS_RUTINAS_POR_ESTADO, idSocioActual, escaparSql(estado)), tablaMisRutinas);
+        if (ok == 1) {
+            limpiarTabla(tablaEjercicios);
+        } else {
+            avisarSiFaltaSql(ok, "v_asignaciones_socios");
+        }
+    }
+
+    private void mostrarMisEstadisticasEstado() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(String.format(QueriesSocios.MIS_ESTADISTICAS_ESTADO, idSocioActual), tablaEstadisticas);
+    }
+
+    private void mostrarMisEstadisticasNivel() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(String.format(QueriesSocios.MIS_ESTADISTICAS_NIVEL, idSocioActual), tablaEstadisticas);
+    }
+
+    private void mostrarMiVolumenEjercicios() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(String.format(QueriesSocios.MI_VOLUMEN_EJERCICIOS, idSocioActual), tablaEstadisticas);
+    }
+
+    private void mostrarMisRutinasPorMes() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(String.format(QueriesSocios.MIS_RUTINAS_POR_MES, idSocioActual), tablaEstadisticas);
+    }
+
+    private void mostrarMiFichaVista() {
+        if (idSocioActual <= 0) {
+            return;
+        }
+        tablaEstadisticas.setRowHeight(70);
+        int ok = cnx.entablar(String.format(QueriesSocios.MI_PERFIL_VISTA, idSocioActual), tablaEstadisticas);
+        avisarSiFaltaSql(ok, "v_socios_planes");
     }
 
     private void cerrarSesion() {
@@ -636,19 +836,8 @@ public class JF_Cliente extends javax.swing.JFrame {
         this.dispose();
     }
 
-    private String valorCelda(DefaultTableModel modelo, int fila, int col) {
-        Object val = modelo.getValueAt(fila, col);
-        return val != null ? val.toString() : "";
-    }
-
-    private void limpiarTabla(JTable tabla) {
-        DefaultTableModel m = (DefaultTableModel) tabla.getModel();
-        m.setColumnCount(0);
-        m.setRowCount(0);
-    }
-
-    private int extraerIdPlan() {
-        Object sel = cmbPlan.getSelectedItem();
+    private int extraerIdCombo(JComboBox<String> combo) {
+        Object sel = combo.getSelectedItem();
         if (sel == null) {
             return -1;
         }
@@ -660,6 +849,15 @@ public class JF_Cliente extends javax.swing.JFrame {
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    private int buscarColumna(DefaultTableModel modelo, String nombreColumna) {
+        for (int c = 0; c < modelo.getColumnCount(); c++) {
+            if (nombreColumna.equalsIgnoreCase(modelo.getColumnName(c))) {
+                return c;
+            }
+        }
+        return -1;
     }
 
     private String escaparSql(String texto) {
@@ -674,193 +872,10 @@ public class JF_Cliente extends javax.swing.JFrame {
         }
     }
 
-    // --- CRUD, Filtros, Estadísticas, Vistas y Procedimientos Almacenados ---
-
-    private void insertarSocio() {
-        String username = txtUsername.getText().trim();
-        String password = txtPassword.getText().trim();
-        String nombre = txtNombre.getText().trim();
-        String fechaNac = txtFechaNac.getText().trim();
-        String objetivo = txtObjetivo.getText().trim();
-        String fechaIni = txtFechaInicio.getText().trim();
-        String fechaVenc = txtFechaVenc.getText().trim();
-        int idPlan = extraerIdPlan();
-
-        if (username.isEmpty() || password.isEmpty() || nombre.isEmpty()
-                || fechaIni.isEmpty() || fechaVenc.isEmpty() || idPlan <= 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Completa usuario, contraseña, nombre completo, plan y fechas de inicio/vencimiento.");
-            return;
-        }
-
-        Socio socio = new Socio(username, password, idPlan, nombre, fechaNac, objetivo, fechaIni, fechaVenc, fotoSocio);
-        if (socio.insertar(cnx.con, cnx) == 1) {
-            JOptionPane.showMessageDialog(this, "Socio registrado correctamente.");
-            limpiarFormulario();
-            cargarSocios();
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo registrar el socio. Verifica que el usuario no exista y las fechas sean AAAA-MM-DD.");
-        }
-    }
-
-    private void actualizarSocio() {
-        if (idSocioSeleccionado == null || idUsuarioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para actualizar.");
-            return;
-        }
-        String nombre = txtNombre.getText().trim();
-        String fechaNac = txtFechaNac.getText().trim();
-        String objetivo = txtObjetivo.getText().trim();
-        String fechaIni = txtFechaInicio.getText().trim();
-        String fechaVenc = txtFechaVenc.getText().trim();
-        int idPlan = extraerIdPlan();
-
-        if (nombre.isEmpty() || fechaIni.isEmpty() || fechaVenc.isEmpty() || idPlan <= 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Completa nombre completo, plan y fechas de inicio/vencimiento.");
-            return;
-        }
-
-        Socio socio = new Socio(idSocioSeleccionado, idUsuarioSeleccionado, idPlan,
-                nombre, fechaNac, objetivo, fechaIni, fechaVenc, fotoSocio);
-        if (socio.actualizar(cnx.con, cnx, fotoModificada) == 1) {
-            JOptionPane.showMessageDialog(this, "Socio actualizado correctamente.");
-            limpiarFormulario();
-            cargarSocios();
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo actualizar el socio. Verifica los datos y el formato de fechas (AAAA-MM-DD).");
-        }
-    }
-
-    private void borrarSocio() {
-        if (idSocioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para eliminar.");
-            return;
-        }
-        int confirm = JOptionPane.showConfirmDialog(this,
-                "¿Eliminar al socio seleccionado (ID " + idSocioSeleccionado + ") y sus asignaciones?",
-                "Confirmar eliminación",
-                JOptionPane.YES_NO_OPTION);
-        if (confirm != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        Socio s = new Socio();
-        s.idSocio = idSocioSeleccionado;
-        s.idUsuario = idUsuarioSeleccionado != null ? idUsuarioSeleccionado : 0;
-
-        if (s.borrar(cnx.con) == 1) {
-            JOptionPane.showMessageDialog(this, "Socio eliminado correctamente.");
-            limpiarFormulario();
-            limpiarTabla(tablaRutinasSocio);
-            limpiarTabla(tablaEjercicios);
-            lblSocioRutina.setText("Selecciona un socio en la pestaña Gestión de Socios para ver sus rutinas.");
-            cargarSocios();
-        } else {
-            JOptionPane.showMessageDialog(this, "No se pudo eliminar el socio.");
-        }
-    }
-
-    private void renovarPlanSP() {
-        if (idSocioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para renovar su plan.");
-            return;
-        }
-        int idPlan = extraerIdPlan();
-        if (idPlan <= 0) {
-            JOptionPane.showMessageDialog(this, "Selecciona un plan válido.");
-            return;
-        }
-
-        String[] res = Socio.renovarPlanSP(cnx.con, idSocioSeleccionado, idPlan);
-        JOptionPane.showMessageDialog(this, res[1]);
-        if ("1".equals(res[0])) {
-            limpiarFormulario();
-            cargarSocios();
-        }
-    }
-
-    private void actualizarObjetivoSP() {
-        if (idSocioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un socio en la pestaña Gestión de Socios.");
-            return;
-        }
-        String nuevoObjetivo = JOptionPane.showInputDialog(this,
-                "Nuevo objetivo para el socio:",
-                txtObjetivo.getText().trim());
-        if (nuevoObjetivo == null) {
-            return;
-        }
-
-        String[] res = Socio.actualizarObjetivoSP(cnx.con, idSocioSeleccionado, nuevoObjetivo);
-        JOptionPane.showMessageDialog(this, res[1]);
-        if ("1".equals(res[0])) {
-            txtObjetivo.setText(nuevoObjetivo.trim());
-            cargarSocios();
-        }
-    }
-
-    private void buscarPorNombre() {
-        String texto = txtBuscar.getText().trim();
-        if (texto.isEmpty()) {
-            cargarSocios();
-        } else {
-            cnx.entablar(String.format(QueriesSocios.BUSCAR_POR_NOMBRE, escaparSql(texto)), tablaSocios);
-        }
-    }
-
-    private void filtrarPorPlan() {
-        Object sel = cmbFiltroPlan.getSelectedItem();
-        String plan = sel != null ? sel.toString() : "Todos";
-        if ("Todos".equalsIgnoreCase(plan)) {
-            cargarSocios();
-        } else {
-            cnx.entablar(String.format(QueriesSocios.FILTRAR_POR_PLAN, escaparSql(plan)), tablaSocios);
-        }
-    }
-
-    private void verVistaAsignaciones() {
-        int ok = cnx.entablar(QueriesSocios.VISTA_ASIGNACIONES_SOCIOS, tablaRutinasSocio);
-        if (ok == 1) {
-            lblSocioRutina.setText("Mostrando todas las asignaciones (Vista v_asignaciones_socios)");
-            limpiarTabla(tablaEjercicios);
-        } else {
-            avisarSiFaltaSql(ok, "v_asignaciones_socios");
-        }
-    }
-
-    private void mostrarEstadisticaPlan() {
-        tablaEstadisticas.setRowHeight(28);
-        cnx.entablar(QueriesSocios.SOCIOS_E_INGRESOS_POR_PLAN, tablaEstadisticas);
-    }
-
-    private void mostrarEstadisticaMes() {
-        tablaEstadisticas.setRowHeight(28);
-        cnx.entablar(QueriesSocios.SOCIOS_POR_MES, tablaEstadisticas);
-    }
-
-    private void mostrarEstadisticaNivel() {
-        tablaEstadisticas.setRowHeight(28);
-        cnx.entablar(QueriesSocios.RESUMEN_RUTINAS_POR_NIVEL, tablaEstadisticas);
-    }
-
-    private void mostrarEstadisticaEstado() {
-        tablaEstadisticas.setRowHeight(28);
-        cnx.entablar(QueriesSocios.ASIGNACIONES_POR_ESTADO, tablaEstadisticas);
-    }
-
-    private void mostrarVistaSociosPlanes() {
-        tablaEstadisticas.setRowHeight(70);
-        int ok = cnx.entablar(QueriesSocios.VISTA_SOCIOS_PLANES, tablaEstadisticas);
-        avisarSiFaltaSql(ok, "v_socios_planes");
-    }
-
-    private void mostrarSociosPorVencer() {
-        tablaEstadisticas.setRowHeight(70);
-        int ok = cnx.entablar(String.format(QueriesSocios.VISTA_POR_VENCER, 30), tablaEstadisticas);
-        avisarSiFaltaSql(ok, "v_socios_planes");
+    private void limpiarTabla(JTable tabla) {
+        DefaultTableModel m = (DefaultTableModel) tabla.getModel();
+        m.setColumnCount(0);
+        m.setRowCount(0);
     }
 
     /**

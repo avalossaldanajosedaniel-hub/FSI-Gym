@@ -14,6 +14,7 @@ public class FAcceso extends javax.swing.JFrame {
     
     public FAcceso() {
         initComponents();
+        setTitle("MAMAGYM - Acceso");
         setLocationRelativeTo(this);
         
         if (cnx.conectar("localhost", "gimnasio", "root", "") == 0) {
@@ -140,44 +141,53 @@ public class FAcceso extends javax.swing.JFrame {
     }//GEN-LAST:event_TUsuarioActionPerformed
 
     private void BAceptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BAceptarActionPerformed
-       String usr = TUsuario.getText().trim();
+        String usr = TUsuario.getText().trim();
         String nip = new String(TPassword.getPassword()).trim();
+        String usrSql = usr.replace("'", "''");
+        String nipSql = nip.replace("'", "''");
 
-        String tipo = cnx.obtenerDato(String.format(rol, usr, nip));
+        String tipo = cnx.obtenerDato(String.format(rol, usrSql, nipSql));
+        String idStr = tipo.isEmpty() ? "" : cnx.obtenerDato(
+            String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usrSql)
+        );
         
         switch (tipo.toLowerCase()) {
+            case "admin":
+                JF_Admin fad = new JF_Admin(idStr);
+                cnx.desconectar();
+                this.dispose();
+                fad.setVisible(true);
+                break;
             case "recepcionista":
-                JF_Recepcion fa= new JF_Recepcion();
+                JF_Recepcion fa = new JF_Recepcion();
                 cnx.desconectar();
                 this.dispose();
                 fa.setVisible(true);
                 break;
+            case "socio":
             case "cliente":
-                JF_Cliente fr= new JF_Cliente();
-                cnx.desconectar();
+                int idUsrSocio = idStr.isEmpty() ? 0 : Integer.parseInt(idStr);
+                JF_Cliente fr = new JF_Cliente(cnx, idUsrSocio);
                 this.dispose();
                 fr.setVisible(true);
                 break;
             case "entrenador":
-                String idStr = cnx.obtenerDato(
-                    String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr)
-                );
                 int idUsr = idStr.isEmpty() ? 2 : Integer.parseInt(idStr);
-
                 JF_Entrenador fb = new JF_Entrenador(cnx, idUsr);
                 this.dispose();
                 fb.setVisible(true);
                 break;
-            
             case "":
                 JOptionPane.showMessageDialog(this, "Credenciales incorrectas, revisa usuario y contraseña");
                 intentos++;
-                if (intentos>=3) {
-                    JOptionPane.showMessageDialog(this,"Numero de intentos excedidos, la venta se cerrara automaticamente");
+                if (intentos >= 3) {
+                    JOptionPane.showMessageDialog(this, "Numero de intentos excedidos, la venta se cerrara automaticamente");
                     System.exit(0);
                     this.dispose();
-                    
                 }
+                break;
+            default:
+                JOptionPane.showMessageDialog(this, "Rol no reconocido: " + tipo);
                 break;
         }
     }//GEN-LAST:event_BAceptarActionPerformed
