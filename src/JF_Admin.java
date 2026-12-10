@@ -1,3 +1,4 @@
+import java.sql.PreparedStatement;
 import javax.swing.JOptionPane;
 
 
@@ -38,6 +39,7 @@ public class JF_Admin extends javax.swing.JFrame {
         jToolBar1 = new javax.swing.JToolBar();
         BRegistrar = new javax.swing.JButton();
         BModificar = new javax.swing.JButton();
+        BEliminar = new javax.swing.JButton();
         BLimpiar = new javax.swing.JButton();
         jSeparator1 = new javax.swing.JToolBar.Separator();
         TBuscar = new javax.swing.JTextField();
@@ -142,6 +144,20 @@ public class JF_Admin extends javax.swing.JFrame {
             }
         });
         jToolBar1.add(BModificar);
+
+        BEliminar.setText("ELIMINAR");
+        BEliminar.setFocusable(false);
+        BEliminar.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        BEliminar.setMaximumSize(new java.awt.Dimension(95, 40));
+        BEliminar.setMinimumSize(new java.awt.Dimension(95, 40));
+        BEliminar.setPreferredSize(new java.awt.Dimension(95, 40));
+        BEliminar.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BEliminar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                BEliminarActionPerformed(evt);
+            }
+        });
+        jToolBar1.add(BEliminar);
 
         BLimpiar.setText("LIMPIAR");
         BLimpiar.setFocusable(false);
@@ -395,6 +411,24 @@ public class JF_Admin extends javax.swing.JFrame {
                 TObjetivo.getText().trim());
     }
 
+    // Entrenadores y administradores: primero su registro en entrenadores (si lo tiene) y luego el usuario
+    private int borrar(String id) {
+        int resultado = 0;
+        try {
+            PreparedStatement ps = cnx.con.prepareStatement("DELETE FROM entrenadores WHERE id_usuario = ?");
+            ps.setString(1, id);
+            ps.executeUpdate();
+
+            ps = cnx.con.prepareStatement("DELETE FROM usuarios WHERE id_usuario = ?");
+            ps.setString(1, id);
+            return ps.executeUpdate();
+
+        } catch (Exception e) {
+            System.out.println("Error: " + e.getMessage());
+            return resultado;
+        }
+    }
+
     private void BRegistrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BRegistrarActionPerformed
         if (!datosValidos()) {
             return;
@@ -426,6 +460,43 @@ public class JF_Admin extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "No se pudo modificar. Revise que el usuario no exista.");
         }
     }//GEN-LAST:event_BModificarActionPerformed
+
+    private void BEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BEliminarActionPerformed
+        if (id.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Seleccione un usuario de la tabla");
+            return;
+        }
+        if (id.equals(codigo)) {
+            JOptionPane.showMessageDialog(this, "No puede eliminar el usuario con el que inició sesión");
+            return;
+        }
+        int resp = JOptionPane.showConfirmDialog(this, "¿Eliminar el usuario \"" + TUsuario.getText() + "\"?",
+                "Eliminar usuario", JOptionPane.YES_NO_OPTION);
+        if (resp != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        int resultado;
+        String idSocio = cnx.obtenerDato(String.format("SELECT id_socio FROM socios WHERE id_usuario = '%s'", id));
+        if (!idSocio.isEmpty()) {
+            // los socios se borran con su clase (asignaciones, socio y usuario)
+            Socio s = new Socio();
+            s.idSocio = Integer.parseInt(idSocio);
+            s.idUsuario = Integer.parseInt(id);
+            resultado = s.borrar(cnx.con);
+        } else {
+            resultado = borrar(id);
+        }
+
+        if (resultado == 1) {
+            JOptionPane.showMessageDialog(this, "Usuario eliminado");
+            mostrar(Usuarios.todos);
+            limpiarCampos();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo eliminar. Si es un entrenador con rutinas registradas, "
+                    + "márquelo como \"Inactivo\" con MODIFICAR.");
+        }
+    }//GEN-LAST:event_BEliminarActionPerformed
 
     private void BLimpiarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BLimpiarActionPerformed
         limpiarCampos();
@@ -475,6 +546,7 @@ public class JF_Admin extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BBuscar;
+    private javax.swing.JButton BEliminar;
     private javax.swing.JButton BLimpiar;
     private javax.swing.JButton BModificar;
     private javax.swing.JButton BRegistrar;
