@@ -15,10 +15,11 @@ public class JF_Entrenador extends javax.swing.JFrame {
     private boolean imagenModificada = false;
     private Integer idRutinaSeleccionada = null;
     private Integer idEjercicioSeleccionado = null;
-    private int idEntrenadorActual = 1;
+    private int idUsuarioActual;
+    private int idEntrenadorActual = -1;
 
     private static final String SQL_RUTINAS
-            = "SELECT id_rutina, id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia FROM rutinas";
+            = "SELECT id_rutina, id_entrenador, nombre_rutina, nivel, duracion_semanas, imagen_referencia FROM rutinas WHERE id_entrenador = ";
 
     public JF_Entrenador() {
         this(null, 2);
@@ -49,7 +50,16 @@ public class JF_Entrenador extends javax.swing.JFrame {
             }
         }
 
+        this.idUsuarioActual = idUsuarioEntrenador;
         this.idEntrenadorActual = resolverIdEntrenador(idUsuarioEntrenador);
+
+        if (this.idEntrenadorActual <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "El usuario no tiene un entrenador asociado.");
+            dispose();
+            return;
+        }
+
         cargarTodo();
     }
 
@@ -83,7 +93,6 @@ public class JF_Entrenador extends javax.swing.JFrame {
         jToolBar2 = new javax.swing.JToolBar();
         btnInsertarEj = new javax.swing.JButton();
         btnActualizarEj = new javax.swing.JButton();
-        btnLimpiarEj = new javax.swing.JButton();
         btneliminarEjr = new javax.swing.JButton();
         spnSeries = new javax.swing.JSpinner();
         txtNombreEjercicio = new javax.swing.JTextField();
@@ -91,6 +100,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
         spnDescanso = new javax.swing.JSpinner();
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
+        btnLimpiarEj = new javax.swing.JButton();
+        jLabel4 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         cmbSocioAsignar = new javax.swing.JComboBox<>();
         cmbRutinaAsignar = new javax.swing.JComboBox<>();
@@ -100,6 +111,10 @@ public class JF_Entrenador extends javax.swing.JFrame {
         jScrollPane3 = new javax.swing.JScrollPane();
         tablaAsignaciones = new javax.swing.JTable();
         BtnEliminarAsignacion = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jScrollPane4 = new javax.swing.JScrollPane();
+        TablaEstadisticas = new javax.swing.JTable();
+        jLabel5 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
@@ -226,14 +241,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnActualizarEj.addActionListener(this::btnActualizarEjActionPerformed);
         jToolBar2.add(btnActualizarEj);
 
-        btnLimpiarEj.setText("LIMPIAR");
-        btnLimpiarEj.setFocusable(false);
-        btnLimpiarEj.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-        btnLimpiarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-        btnLimpiarEj.addActionListener(this::btnLimpiarEjActionPerformed);
-        jToolBar2.add(btnLimpiarEj);
-
-        btneliminarEjr.setText("jButton1");
+        btneliminarEjr.setText("ELIMINAR");
         btneliminarEjr.setFocusable(false);
         btneliminarEjr.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         btneliminarEjr.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
@@ -248,6 +256,13 @@ public class JF_Entrenador extends javax.swing.JFrame {
 
         jLabel2.setText("DESCANSO");
 
+        btnLimpiarEj.setText("LIMPIAR");
+        btnLimpiarEj.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+        btnLimpiarEj.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        btnLimpiarEj.addActionListener(this::btnLimpiarEjActionPerformed);
+
+        jLabel4.setText("REPS");
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -255,6 +270,8 @@ public class JF_Entrenador extends javax.swing.JFrame {
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 730, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 717, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                             .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 281, Short.MAX_VALUE)
@@ -268,32 +285,38 @@ public class JF_Entrenador extends javax.swing.JFrame {
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                 .addComponent(spnSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                             .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGap(6, 6, 6)
+                                .addComponent(jLabel4)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(64, 64, 64)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(jLabel2)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(spnDescanso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 730, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 717, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addComponent(spnDescanso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(31, 31, 31)
+                        .addComponent(btnLimpiarEj)))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cmbRutinaEjercicios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnRefrescarEj)
-                    .addComponent(jLabel1)
-                    .addComponent(spnSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jLabel2)
+                        .addComponent(cmbRutinaEjercicios, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRefrescarEj)
+                        .addComponent(jLabel1)
+                        .addComponent(spnSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnLimpiarEj))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtNombreEjercicio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(jLabel2)
+                        .addComponent(txtRepeticiones, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jLabel4))
                     .addComponent(spnDescanso, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 161, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 186, Short.MAX_VALUE)
                 .addComponent(jToolBar2, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -375,10 +398,50 @@ public class JF_Entrenador extends javax.swing.JFrame {
                 .addComponent(cmbEstadoAsignacion, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 261, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(160, Short.MAX_VALUE))
+                .addContainerGap(185, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("Asignar a Socios", jPanel4);
+
+        TablaEstadisticas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Title 1", "Title 2", "Title 3", "Title 4"
+            }
+        ));
+        jScrollPane4.setViewportView(TablaEstadisticas);
+
+        jLabel5.setText("ESTADISTICAS DE ASIGNACIONES DE RUTINAS");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jScrollPane4)
+                .addContainerGap())
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(165, Short.MAX_VALUE)
+                .addComponent(jLabel5)
+                .addGap(226, 226, 226))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(31, Short.MAX_VALUE)
+                .addComponent(jLabel5)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(54, 54, 54))
+        );
+
+        jTabbedPane1.addTab("ESTADISTICAS", jPanel1);
 
         getContentPane().add(jTabbedPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 60, 723, -1));
 
@@ -398,7 +461,11 @@ public class JF_Entrenador extends javax.swing.JFrame {
     private void btnConsultarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultarActionPerformed
         // TODO add your handling code here:
 
-        cnx.entablar(SQL_RUTINAS, tablaRutinas, 20, 40, 40);
+        cnx.entablar(
+            SQL_RUTINAS + idEntrenadorActual,
+            tablaRutinas,
+            20, 40, 40
+    );
     }//GEN-LAST:event_btnConsultarActionPerformed
 
     private void btnInsertarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInsertarActionPerformed
@@ -483,35 +550,48 @@ public class JF_Entrenador extends javax.swing.JFrame {
         eliminarRutina();
     }//GEN-LAST:event_BtnBorrarRutinaActionPerformed
 
-    private int resolverIdEntrenador(int idUsuarioOEntrenador) {
-        if (cnx == null || cnx.con == null) {
-            return 1;
-        }
-        String sql = "SELECT id_entrenador\n" +
-"FROM entrenadores\n" +
-"WHERE id_usuario = ?;";
-        try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
-            ps.setInt(1, idUsuarioOEntrenador);
-            ps.setInt(2, idUsuarioOEntrenador);
-            ps.setInt(3, idUsuarioOEntrenador);
-            try (java.sql.ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("id_entrenador");
-                }
+   private int resolverIdEntrenador(int idUsuario) {
+    String sql = "SELECT e.id_entrenador "
+            + "FROM entrenadores e "
+            + "INNER JOIN usuarios u ON e.id_usuario = u.id_usuario "
+            + "WHERE e.id_usuario = ? AND u.activo = 1";
+
+    try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
+        ps.setInt(1, idUsuario);
+
+        try (java.sql.ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                return rs.getInt("id_entrenador");
             }
-        } catch (Exception e) {
-            System.out.println("Error al resolver id_entrenador: " + e.getMessage());
         }
-        return 1;
+    } catch (Exception e) {
+        System.out.println("Error al resolver entrenador: " + e.getMessage());
     }
+
+    return -1;
+}
 
     private void cargarTodo() {
         actualizarEtiquetaEntrenador();
-        cnx.entablar(SQL_RUTINAS, tablaRutinas);
+        cnx.entablar(SQL_RUTINAS + idEntrenadorActual, tablaRutinas);
         cargarCombos();
         consultarEjercicios();
         consultarAsignaciones();
+        consultarEstadisticasRutinas();
     }
+    
+    private void consultarEstadisticasRutinas() {
+    String sql = "SELECT "
+            + "a.id_rutina, "
+            + "a.nombre_rutina, "
+            + "a.nivel, "
+            + "a.total_asignaciones "
+            + "FROM v_asignaciones_por_rutina a "
+            + "INNER JOIN rutinas r ON a.id_rutina = r.id_rutina "
+            + "WHERE r.id_entrenador = " + idEntrenadorActual;
+
+    cnx.entablar(sql, TablaEstadisticas, 20, 40, 40);
+}
 
     private void actualizarEtiquetaEntrenador() {
         String sql = "SELECT nombre_completo, especialidad FROM entrenadores WHERE id_entrenador = ?";
@@ -532,19 +612,19 @@ public class JF_Entrenador extends javax.swing.JFrame {
         cmbRutinaEjercicios.removeAllItems();
         cmbRutinaAsignar.removeAllItems();
         try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
-                "SELECT id_rutina, id_entrenador, nombre_rutina,\n"
-                + "       nivel, duracion_semanas, imagen_referencia\n"
-                + "FROM rutinas\n"
-                + "WHERE id_entrenador = ?\n"
-                + "ORDER BY id_rutina;"); java.sql.ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                
-                
-                
-                String item = rs.getInt("id_rutina") + " - " + rs.getString("nombre_rutina");
-                cmbRutinaEjercicios.addItem(item);
-                cmbRutinaAsignar.addItem(item);
-            }
+        "SELECT id_rutina, nombre_rutina FROM rutinas "
+        + "WHERE id_entrenador = ? ORDER BY id_rutina")) {
+
+    ps.setInt(1, idEntrenadorActual);
+
+    try (java.sql.ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) {
+            String item = rs.getInt("id_rutina") + " - " + rs.getString("nombre_rutina");
+            cmbRutinaEjercicios.addItem(item);
+            cmbRutinaAsignar.addItem(item);
+        }
+    }
+
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, "Error al cargar rutinas: " + e.getMessage());
         }
@@ -594,38 +674,103 @@ public class JF_Entrenador extends javax.swing.JFrame {
     }
 
     private void insertarRutina() {
-        String nombre = txtNombreRutina.getText().trim();
-        if (nombre.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Escribe el nombre de la rutina.");
-            return;
-        }
-        Rutina r = new Rutina(0, idEntrenadorActual, nombre,
-                jComboBox1.getSelectedItem().toString(),
-                (Integer) spnSemanasRutina.getValue(), imagenRutina);
+    String nombre = txtNombreRutina.getText().trim();
+    String nivel = jComboBox1.getSelectedItem().toString();
+    int semanas = (Integer) spnSemanasRutina.getValue();
 
-        if (r.insertar(cnx.con, cnx) > 0) {
-            JOptionPane.showMessageDialog(this, "Rutina registrada.");
+    if (nombre.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Escribe el nombre de la rutina.");
+        return;
+    }
+
+    String sql = "{CALL sp_crear_rutina(?, ?, ?, ?, ?, ?, ?, ?)}";
+
+    try (
+        java.io.FileInputStream archivoImagen =
+                imagenRutina != null ? cnx.ImagenBytes(imagenRutina) : null;
+        java.sql.CallableStatement cs = cnx.con.prepareCall(sql)
+    ) {
+        cs.setInt(1, idUsuarioActual);
+        cs.setString(2, nombre);
+        cs.setString(3, nivel);
+        cs.setInt(4, semanas);
+
+        if (archivoImagen != null) {
+            cs.setBinaryStream(5, archivoImagen);
+        } else {
+            cs.setNull(5, java.sql.Types.BLOB);
+        }
+
+        cs.registerOutParameter(6, java.sql.Types.INTEGER);
+        cs.registerOutParameter(7, java.sql.Types.INTEGER);
+        cs.registerOutParameter(8, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int idRutina = cs.getInt(6);
+        int estado = cs.getInt(7);
+        String mensaje = cs.getString(8);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarRutina();
             cargarTodo();
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al registrar rutina: " + e.getMessage());
+    }
+}
+
+  private void actualizarRutina() {
+    if (idRutinaSeleccionada == null) {
+        JOptionPane.showMessageDialog(this,
+                "Selecciona una rutina en la tabla.");
+        return;
     }
 
-    private void actualizarRutina() {
-        if (idRutinaSeleccionada == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona una rutina en la tabla.");
-            return;
-        }
-        Rutina r = new Rutina(idRutinaSeleccionada, idEntrenadorActual,
-                txtNombreRutina.getText().trim(),
-                jComboBox1.getSelectedItem().toString(),
-                (Integer) spnSemanasRutina.getValue(), imagenRutina);
+    String nombre = txtNombreRutina.getText().trim();
+    String nivel = jComboBox1.getSelectedItem().toString();
+    int semanas = (Integer) spnSemanasRutina.getValue();
 
-        if (r.actualizar(cnx.con, cnx, imagenModificada) > 0) {
-            JOptionPane.showMessageDialog(this, "Rutina actualizada.");
+    if (nombre.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Escribe el nombre de la rutina.");
+        return;
+    }
+
+    String sql = "{CALL sp_actualizar_rutina(?, ?, ?, ?, ?, ?, ?)}";
+
+    try (java.sql.CallableStatement cs = cnx.con.prepareCall(sql)) {
+
+        cs.setInt(1, idUsuarioActual);
+        cs.setInt(2, idRutinaSeleccionada);
+        cs.setString(3, nombre);
+        cs.setString(4, nivel);
+        cs.setInt(5, semanas);
+
+        cs.registerOutParameter(6, java.sql.Types.INTEGER);
+        cs.registerOutParameter(7, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int estado = cs.getInt(6);
+        String mensaje = cs.getString(7);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarRutina();
             cargarTodo();
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al actualizar rutina: " + e.getMessage());
     }
+}
 
     private void seleccionarRutinaTabla() {
         int ren = tablaRutinas.getSelectedRow();
@@ -689,40 +834,100 @@ public class JF_Entrenador extends javax.swing.JFrame {
         }
     }
 
-    private void insertarEjercicio() {
-        int idRut = extraerId(cmbRutinaEjercicios.getSelectedItem());
-        String nombreEj = txtNombreEjercicio.getText().trim();
-        String reps = txtRepeticiones.getText().trim();
-        if (idRut <= 0 || nombreEj.isEmpty() || reps.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Completa los datos del ejercicio.");
-            return;
-        }
-        EjercicioRutina ej = new EjercicioRutina(0, idRut, nombreEj,
-                (Integer) spnSeries.getValue(), reps, (Integer) spnDescanso.getValue());
+   private void insertarEjercicio() {
+    int idRut = extraerId(cmbRutinaEjercicios.getSelectedItem());
+    String nombreEj = txtNombreEjercicio.getText().trim();
+    String reps = txtRepeticiones.getText().trim();
+    int series = (Integer) spnSeries.getValue();
+    int descanso = (Integer) spnDescanso.getValue();
 
-        if (ej.insertar(cnx.con) > 0) {
-            JOptionPane.showMessageDialog(this, "Ejercicio agregado.");
+    if (idRut <= 0 || nombreEj.isEmpty() || reps.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Completa los datos del ejercicio.");
+        return;
+    }
+
+    String sql = "{CALL sp_agregar_ejercicio(?, ?, ?, ?, ?, ?, ?, ?)}";
+
+    try (java.sql.CallableStatement cs = cnx.con.prepareCall(sql)) {
+
+        cs.setInt(1, idUsuarioActual);
+        cs.setInt(2, idRut);
+        cs.setString(3, nombreEj);
+        cs.setInt(4, series);
+        cs.setString(5, reps);
+        cs.setInt(6, descanso);
+
+        cs.registerOutParameter(7, java.sql.Types.INTEGER);
+        cs.registerOutParameter(8, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int estado = cs.getInt(7);
+        String mensaje = cs.getString(8);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarEjercicio();
             consultarEjercicios();
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al agregar ejercicio: " + e.getMessage());
+    }
+}
+
+   private void actualizarEjercicio() {
+    if (idEjercicioSeleccionado == null) {
+        JOptionPane.showMessageDialog(this,
+                "Selecciona un ejercicio de la tabla.");
+        return;
     }
 
-    private void actualizarEjercicio() {
-        if (idEjercicioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un ejercicio de la tabla.");
-            return;
-        }
-        int idRut = extraerId(cmbRutinaEjercicios.getSelectedItem());
-        EjercicioRutina ej = new EjercicioRutina(idEjercicioSeleccionado, idRut,
-                txtNombreEjercicio.getText().trim(), (Integer) spnSeries.getValue(),
-                txtRepeticiones.getText().trim(), (Integer) spnDescanso.getValue());
+    String nombreEj = txtNombreEjercicio.getText().trim();
+    String reps = txtRepeticiones.getText().trim();
+    int series = (Integer) spnSeries.getValue();
+    int descanso = (Integer) spnDescanso.getValue();
 
-        if (ej.actualizar(cnx.con) > 0) {
-            JOptionPane.showMessageDialog(this, "Ejercicio actualizado.");
+    if (nombreEj.isEmpty() || reps.isEmpty()) {
+        JOptionPane.showMessageDialog(this,
+                "Completa los datos del ejercicio.");
+        return;
+    }
+
+    String sql = "{CALL sp_actualizar_ejercicio(?, ?, ?, ?, ?, ?, ?, ?)}";
+
+    try (java.sql.CallableStatement cs = cnx.con.prepareCall(sql)) {
+
+        cs.setInt(1, idUsuarioActual);
+        cs.setInt(2, idEjercicioSeleccionado);
+        cs.setString(3, nombreEj);
+        cs.setInt(4, series);
+        cs.setString(5, reps);
+        cs.setInt(6, descanso);
+
+        cs.registerOutParameter(7, java.sql.Types.INTEGER);
+        cs.registerOutParameter(8, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int estado = cs.getInt(7);
+        String mensaje = cs.getString(8);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarEjercicio();
             consultarEjercicios();
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al actualizar ejercicio: " + e.getMessage());
     }
+}
 
     private void limpiarEjercicio() {
         idEjercicioSeleccionado = null;
@@ -734,9 +939,18 @@ public class JF_Entrenador extends javax.swing.JFrame {
     }
 
     private void consultarAsignaciones() {
-        String sql = "SELECT id_asignacion, id_socio, id_rutina, fecha_asignacion, estado FROM asignaciones_rutina";
-        cnx.entablar(sql, tablaAsignaciones, 20, 40, 40);
-    }
+    String sql = "SELECT "
+            + "a.id_asignacion, "
+            + "a.id_socio, "
+            + "a.id_rutina, "
+            + "a.fecha_asignacion, "
+            + "a.estado "
+            + "FROM asignaciones_rutina a "
+            + "INNER JOIN rutinas r ON a.id_rutina = r.id_rutina "
+            + "WHERE r.id_entrenador = " + idEntrenadorActual;
+
+    cnx.entablar(sql, tablaAsignaciones, 20, 40, 40);
+}
 
     private void seleccionarAsignacionTabla() {
         int ren = tablaAsignaciones.getSelectedRow();
@@ -783,78 +997,145 @@ public class JF_Entrenador extends javax.swing.JFrame {
     }
 
     private void eliminarRutina() {
-        if (idRutinaSeleccionada == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona una rutina en la tabla.");
-            return;
-        }
-        int op = JOptionPane.showConfirmDialog(this,
-                "¿Eliminar la rutina seleccionada? (Se borrarán sus ejercicios asociados)",
-                "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (op != JOptionPane.YES_OPTION) {
-            return;
-        }
+    if (idRutinaSeleccionada == null) {
+        JOptionPane.showMessageDialog(this,
+                "Selecciona una rutina en la tabla.");
+        return;
+    }
 
-        Rutina r = new Rutina();
-        r.idRutina = idRutinaSeleccionada;
+    int op = JOptionPane.showConfirmDialog(
+            this,
+            "¿Eliminar la rutina seleccionada?",
+            "Confirmar eliminación",
+            JOptionPane.YES_NO_OPTION
+    );
 
-        if (r.borrar(cnx.con) > 0) {
-            JOptionPane.showMessageDialog(this, "Rutina eliminada.");
+    if (op != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql = "{CALL sp_eliminar_rutina(?, ?, ?, ?)}";
+
+    try (java.sql.CallableStatement cs = cnx.con.prepareCall(sql)) {
+
+        cs.setInt(1, idUsuarioActual);
+        cs.setInt(2, idRutinaSeleccionada);
+
+        cs.registerOutParameter(3, java.sql.Types.INTEGER);
+        cs.registerOutParameter(4, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int estado = cs.getInt(3);
+        String mensaje = cs.getString(4);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarRutina();
             cargarTodo();
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo eliminar la rutina (puede tener asignaciones activas a socios).");
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al eliminar rutina: " + e.getMessage());
     }
+}
 
     private void eliminarEjercicio() {
-        if (idEjercicioSeleccionado == null) {
-            JOptionPane.showMessageDialog(this, "Selecciona un ejercicio de la tabla.");
-            return;
-        }
-        int op = JOptionPane.showConfirmDialog(this,
-                "¿Eliminar el ejercicio seleccionado?",
-                "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (op != JOptionPane.YES_OPTION) {
-            return;
-        }
+    if (idEjercicioSeleccionado == null) {
+        JOptionPane.showMessageDialog(this,
+                "Selecciona un ejercicio de la tabla.");
+        return;
+    }
 
-        EjercicioRutina ej = new EjercicioRutina();
-        ej.idEjercicio = idEjercicioSeleccionado;
+    int op = JOptionPane.showConfirmDialog(
+            this,
+            "¿Eliminar el ejercicio seleccionado?",
+            "Confirmar eliminación",
+            JOptionPane.YES_NO_OPTION
+    );
 
-        if (ej.borrar(cnx.con) > 0) {
-            JOptionPane.showMessageDialog(this, "Ejercicio eliminado.");
+    if (op != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    String sql = "{CALL sp_eliminar_ejercicio(?, ?, ?, ?)}";
+
+    try (java.sql.CallableStatement cs = cnx.con.prepareCall(sql)) {
+
+        cs.setInt(1, idUsuarioActual);
+        cs.setInt(2, idEjercicioSeleccionado);
+
+        cs.registerOutParameter(3, java.sql.Types.INTEGER);
+        cs.registerOutParameter(4, java.sql.Types.VARCHAR);
+
+        cs.execute();
+
+        int estado = cs.getInt(3);
+        String mensaje = cs.getString(4);
+
+        JOptionPane.showMessageDialog(this, mensaje);
+
+        if (estado == 1) {
             limpiarEjercicio();
             consultarEjercicios();
-        } else {
-            JOptionPane.showMessageDialog(this, "No se pudo eliminar el ejercicio.");
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al eliminar ejercicio: " + e.getMessage());
     }
+}
 
     private void eliminarAsignacion() {
-        int ren = tablaAsignaciones.getSelectedRow();
-        if (ren < 0) {
-            JOptionPane.showMessageDialog(this, "Selecciona una asignación en la tabla.");
-            return;
-        }
-        int op = JOptionPane.showConfirmDialog(this,
-                "¿Eliminar la asignación seleccionada?",
-                "Confirmar", JOptionPane.YES_NO_OPTION);
-        if (op != JOptionPane.YES_OPTION) {
-            return;
-        }
+    int ren = tablaAsignaciones.getSelectedRow();
 
-        int idAsig = Integer.parseInt(tablaAsignaciones.getModel().getValueAt(ren, 0).toString());
-        AsignacionRutina asig = new AsignacionRutina();
-        asig.idAsignacion = idAsig;
+    if (ren < 0) {
+        JOptionPane.showMessageDialog(this,
+                "Selecciona una asignación en la tabla.");
+        return;
+    }
 
-        if (asig.borrar(cnx.con) > 0) {
-            JOptionPane.showMessageDialog(this, "Asignación eliminada.");
+    int op = JOptionPane.showConfirmDialog(
+            this,
+            "¿Eliminar la asignación seleccionada?",
+            "Confirmar",
+            JOptionPane.YES_NO_OPTION
+    );
+
+    if (op != JOptionPane.YES_OPTION) {
+        return;
+    }
+
+    int idAsig = Integer.parseInt(
+            tablaAsignaciones.getModel().getValueAt(ren, 0).toString()
+    );
+
+    String sql = "DELETE a FROM asignaciones_rutina a "
+            + "INNER JOIN rutinas r ON a.id_rutina = r.id_rutina "
+            + "WHERE a.id_asignacion = ? "
+            + "AND r.id_entrenador = ?";
+
+    try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
+
+        ps.setInt(1, idAsig);
+        ps.setInt(2, idEntrenadorActual);
+
+        if (ps.executeUpdate() > 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Asignación eliminada.");
             consultarAsignaciones();
         } else {
-            JOptionPane.showMessageDialog(this, "No se pudo eliminar la asignación.");
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo eliminar. La asignación no pertenece a tus rutinas.");
         }
+
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this,
+                "Error al eliminar asignación: " + e.getMessage());
     }
+}
 
     public static void main(String args[]) {
         /* Set the Nimbus look and feel */
@@ -881,6 +1162,7 @@ public class JF_Entrenador extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton BtnBorrarRutina;
     private javax.swing.JButton BtnEliminarAsignacion;
+    private javax.swing.JTable TablaEstadisticas;
     private javax.swing.JButton btnActualizar;
     private javax.swing.JButton btnActualizarEj;
     private javax.swing.JButton btnActualizarEstado;
@@ -902,12 +1184,16 @@ public class JF_Entrenador extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
+    private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
+    private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JTable jTable1;
     private javax.swing.JToolBar jToolBar1;

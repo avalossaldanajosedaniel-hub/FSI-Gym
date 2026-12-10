@@ -191,6 +191,43 @@ public class Socio {
     }
 
     /**
+     * Actualiza únicamente los campos editables del propio socio (fecha de nacimiento, objetivo y foto).
+     */
+    public int actualizarPerfilPropio(Connection con, Conexion cnx, boolean cambiarFoto) {
+        String sqlSocio = "UPDATE socios SET fecha_nacimiento=?, objetivo=? WHERE id_socio=?";
+        String sqlFoto = "UPDATE usuarios SET foto=? WHERE id_usuario=?";
+
+        try {
+            con.setAutoCommit(false);
+
+            int filas;
+            try (PreparedStatement psSoc = con.prepareStatement(sqlSocio)) {
+                setStringONull(psSoc, 1, fechaNacimiento, Types.DATE);
+                setStringONull(psSoc, 2, objetivo, Types.VARCHAR);
+                psSoc.setInt(3, idSocio);
+                filas = psSoc.executeUpdate();
+            }
+
+            if (cambiarFoto && idUsuario > 0) {
+                try (PreparedStatement psUsr = con.prepareStatement(sqlFoto)) {
+                    asignarFoto(psUsr, 1, cnx);
+                    psUsr.setInt(2, idUsuario);
+                    psUsr.executeUpdate();
+                }
+            }
+
+            con.commit();
+            return filas > 0 ? 1 : 0;
+        } catch (Exception e) {
+            hacerRollback(con);
+            System.out.println("Error al actualizar perfil propio del socio: " + e.getMessage());
+            return 0;
+        } finally {
+            restaurarAutoCommit(con);
+        }
+    }
+
+    /**
      * Elimina las asignaciones del socio, el registro de socios y su usuario asociado.
      */
     public int borrar(Connection con) {

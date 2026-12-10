@@ -12,12 +12,13 @@ public class FAcceso extends javax.swing.JFrame {
 
     public FAcceso() {
         initComponents();
+        setTitle("MAMAGYM - Acceso");
         setLocationRelativeTo(this);
 
         if (cnx.conectar("localhost", "gimnasio", "root", "") == 0) {
             JOptionPane.showMessageDialog(this, "Sin conexión. La ventana se cerrará...");
             System.exit(0);
-            
+
         }
 
     }
@@ -140,31 +141,53 @@ public class FAcceso extends javax.swing.JFrame {
     private void BAceptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BAceptarActionPerformed
         String usr = TUsuario.getText().trim();
         String nip = new String(TPassword.getPassword()).trim();
+        String usrSql = usr.replace("'", "''");
+        String nipSql = nip.replace("'", "''");
 
-        String tipo = cnx.obtenerDato(String.format(rol, usr, nip));
+        String tipo = cnx.obtenerDato(String.format(rol, usrSql, nipSql));
+        if (tipo == null) {
+            tipo = "";
+        }
+
+        String idStr = tipo.isEmpty() ? "" : cnx.obtenerDato(
+                String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usrSql)
+        );
+        if (idStr == null) {
+            idStr = "";
+        }
 
         switch (tipo.toLowerCase()) {
             case "admin":
-                String idAdminStr = cnx.obtenerDato(
-                String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr));
-                String idAdmin = (idAdminStr == null || idAdminStr.isEmpty()) ? "1" : idAdminStr;
-                JF_Admin adm = new JF_Admin(idAdmin);
+                String idAdmin = idStr.isEmpty() ? "1" : idStr;
+                JF_Admin fad = new JF_Admin(idAdmin);
                 cnx.desconectar();
                 this.dispose();
-                adm.setVisible(true);
+                fad.setVisible(true);
                 break;
-            case "cliente":
-                JF_Cliente fr = new JF_Cliente();
+
+            case "recepcionista":
+                JF_Admin fa = new JF_Admin(tipo);
                 cnx.desconectar();
+                this.dispose();
+                fa.setVisible(true);
+                break;
+
+            case "socio":
+            case "cliente":
+                int idUsrSocio = idStr.isEmpty() ? 0 : Integer.parseInt(idStr);
+                JF_Cliente fr = new JF_Cliente(cnx, idUsrSocio);
                 this.dispose();
                 fr.setVisible(true);
                 break;
-            case "entrenador":
-                String idStr = cnx.obtenerDato(
-                        String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr)
-                );
-                int idUsr = idStr.isEmpty() ? 2 : Integer.parseInt(idStr);
 
+            case "entrenador":
+                if (idStr.isEmpty()) {
+                    JOptionPane.showMessageDialog(this,
+                            "No se pudo identificar al usuario entrenador.");
+                    break;
+                }
+
+                int idUsr = Integer.parseInt(idStr);
                 JF_Entrenador fb = new JF_Entrenador(cnx, idUsr);
                 this.dispose();
                 fb.setVisible(true);
@@ -175,12 +198,16 @@ public class FAcceso extends javax.swing.JFrame {
                 intentos++;
                 if (intentos >= 3) {
                     JOptionPane.showMessageDialog(this, "Numero de intentos excedidos, la venta se cerrara automaticamente");
-                    System.exit(0);
+                    cnx.desconectar();
                     this.dispose();
-
                 }
                 break;
+
+            default:
+                JOptionPane.showMessageDialog(this, "Rol no reconocido: " + tipo);
+                break;
         }
+
     }//GEN-LAST:event_BAceptarActionPerformed
 
     /**

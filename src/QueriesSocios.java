@@ -115,4 +115,78 @@ public class QueriesSocios {
             "SELECT *\n"
             + "FROM v_asignaciones_socios\n"
             + "ORDER BY id_asignacion DESC";
+
+    // --- Consultas exclusivas del socio autenticado (WHERE id_socio = %d) ---
+
+    public static final String CATALOGO_PLANES =
+            "SELECT id_plan, nombre_plan, duracion_dias, precio\n"
+            + "FROM planes\n"
+            + "ORDER BY precio";
+
+    public static final String RUTINAS_COMBO =
+            "SELECT CONCAT(id_rutina, ' - ', nombre_rutina, ' (', nivel, ')')\n"
+            + "FROM rutinas\n"
+            + "ORDER BY id_rutina";
+
+    public static final String MI_PERFIL_VISTA =
+            "SELECT *\n"
+            + "FROM v_socios_planes\n"
+            + "WHERE id_socio = %d";
+
+    public static final String MIS_RUTINAS_VISTA =
+            "SELECT id_asignacion, id_rutina, nombre_rutina, nivel, duracion_semanas, "
+            + "entrenador, fecha_asignacion, estado, imagen_referencia\n"
+            + "FROM v_asignaciones_socios\n"
+            + "WHERE id_socio = %d\n"
+            + "ORDER BY fecha_asignacion DESC";
+
+    public static final String MIS_RUTINAS_POR_ESTADO =
+            "SELECT id_asignacion, id_rutina, nombre_rutina, nivel, duracion_semanas, "
+            + "entrenador, fecha_asignacion, estado, imagen_referencia\n"
+            + "FROM v_asignaciones_socios\n"
+            + "WHERE id_socio = %d AND estado = '%s'\n"
+            + "ORDER BY fecha_asignacion DESC";
+
+    public static final String MIS_RUTINAS_BUSCAR =
+            "SELECT id_asignacion, id_rutina, nombre_rutina, nivel, duracion_semanas, "
+            + "entrenador, fecha_asignacion, estado, imagen_referencia\n"
+            + "FROM v_asignaciones_socios\n"
+            + "WHERE id_socio = %d AND nombre_rutina LIKE '%%%s%%'\n"
+            + "ORDER BY fecha_asignacion DESC";
+
+    public static final String MIS_ESTADISTICAS_ESTADO =
+            "SELECT estado, COUNT(*) AS total_rutinas\n"
+            + "FROM asignaciones_rutina\n"
+            + "WHERE id_socio = %d\n"
+            + "GROUP BY estado";
+
+    public static final String MIS_ESTADISTICAS_NIVEL =
+            "SELECT nivel, COUNT(id_asignacion) AS total_asignaciones, "
+            + "MIN(duracion_semanas) AS min_semanas, MAX(duracion_semanas) AS max_semanas, "
+            + "ROUND(AVG(duracion_semanas), 1) AS prom_semanas\n"
+            + "FROM asignaciones_rutina\n"
+            + "JOIN rutinas\n"
+            + "ON asignaciones_rutina.id_rutina = rutinas.id_rutina\n"
+            + "WHERE id_socio = %d\n"
+            + "GROUP BY nivel";
+
+    public static final String MI_VOLUMEN_EJERCICIOS =
+            "SELECT nombre_rutina, COUNT(id_ejercicio) AS total_ejercicios, "
+            + "SUM(series) AS total_series, ROUND(AVG(descanso_seg), 0) AS descanso_prom_seg\n"
+            + "FROM asignaciones_rutina\n"
+            + "JOIN rutinas\n"
+            + "ON asignaciones_rutina.id_rutina = rutinas.id_rutina\n"
+            + "JOIN ejercicios_rutina\n"
+            + "ON rutinas.id_rutina = ejercicios_rutina.id_rutina\n"
+            + "WHERE id_socio = %d\n"
+            + "GROUP BY rutinas.id_rutina, nombre_rutina\n"
+            + "ORDER BY total_series DESC";
+
+    public static final String MIS_RUTINAS_POR_MES =
+            "SELECT YEAR(fecha_asignacion) AS anio, MONTH(fecha_asignacion) AS mes, "
+            + "COUNT(id_asignacion) AS total_rutinas\n"
+            + "FROM asignaciones_rutina\n"
+            + "WHERE id_socio = %d\n"
+            + "GROUP BY YEAR(fecha_asignacion), MONTH(fecha_asignacion)\n"
+            + "ORDER BY anio, mes";
 }
