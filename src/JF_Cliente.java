@@ -580,10 +580,17 @@ public class JF_Cliente extends javax.swing.JFrame {
             return;
         }
         DefaultTableModel m = (DefaultTableModel) tablaRutinasSocio.getModel();
-        if (m.getColumnCount() < 2 || m.getValueAt(ren, 1) == null) {
+        int colIdRutina = -1;
+        for (int c = 0; c < m.getColumnCount(); c++) {
+            if ("ID_RUTINA".equalsIgnoreCase(m.getColumnName(c))) {
+                colIdRutina = c;
+                break;
+            }
+        }
+        if (colIdRutina < 0 || m.getValueAt(ren, colIdRutina) == null) {
             return;
         }
-        int idRutina = Integer.parseInt(m.getValueAt(ren, 1).toString());
+        int idRutina = Integer.parseInt(m.getValueAt(ren, colIdRutina).toString());
         cnx.entablar(String.format(QueriesSocios.EJERCICIOS_POR_RUTINA, idRutina), tablaEjercicios);
     }
 
@@ -640,76 +647,220 @@ public class JF_Cliente extends javax.swing.JFrame {
         m.setRowCount(0);
     }
 
-    // --- Métodos conectados en Parte 3 ---
+    private int extraerIdPlan() {
+        Object sel = cmbPlan.getSelectedItem();
+        if (sel == null) {
+            return -1;
+        }
+        String texto = sel.toString();
+        int sep = texto.indexOf(" - ");
+        String idStr = (sep > 0 ? texto.substring(0, sep) : texto).trim();
+        try {
+            return Integer.parseInt(idStr);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    private String escaparSql(String texto) {
+        return texto == null ? "" : texto.replace("'", "''");
+    }
+
+    private void avisarSiFaltaSql(int resultado, String objetoSql) {
+        if (resultado == 0) {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo consultar " + objetoSql + ".\n"
+                    + "Verifica haber importado sql/gimnasio_socios_vistas_sp.sql en phpMyAdmin.");
+        }
+    }
+
+    // --- CRUD, Filtros, Estadísticas, Vistas y Procedimientos Almacenados ---
 
     private void insertarSocio() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La inserción de socios se conectará en la Parte 3.");
+        String username = txtUsername.getText().trim();
+        String password = txtPassword.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String fechaNac = txtFechaNac.getText().trim();
+        String objetivo = txtObjetivo.getText().trim();
+        String fechaIni = txtFechaInicio.getText().trim();
+        String fechaVenc = txtFechaVenc.getText().trim();
+        int idPlan = extraerIdPlan();
+
+        if (username.isEmpty() || password.isEmpty() || nombre.isEmpty()
+                || fechaIni.isEmpty() || fechaVenc.isEmpty() || idPlan <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Completa usuario, contraseña, nombre completo, plan y fechas de inicio/vencimiento.");
+            return;
+        }
+
+        Socio socio = new Socio(username, password, idPlan, nombre, fechaNac, objetivo, fechaIni, fechaVenc, fotoSocio);
+        if (socio.insertar(cnx.con, cnx) == 1) {
+            JOptionPane.showMessageDialog(this, "Socio registrado correctamente.");
+            limpiarFormulario();
+            cargarSocios();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo registrar el socio. Verifica que el usuario no exista y las fechas sean AAAA-MM-DD.");
+        }
     }
 
     private void actualizarSocio() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La actualización de socios se conectará en la Parte 3.");
+        if (idSocioSeleccionado == null || idUsuarioSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para actualizar.");
+            return;
+        }
+        String nombre = txtNombre.getText().trim();
+        String fechaNac = txtFechaNac.getText().trim();
+        String objetivo = txtObjetivo.getText().trim();
+        String fechaIni = txtFechaInicio.getText().trim();
+        String fechaVenc = txtFechaVenc.getText().trim();
+        int idPlan = extraerIdPlan();
+
+        if (nombre.isEmpty() || fechaIni.isEmpty() || fechaVenc.isEmpty() || idPlan <= 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Completa nombre completo, plan y fechas de inicio/vencimiento.");
+            return;
+        }
+
+        Socio socio = new Socio(idSocioSeleccionado, idUsuarioSeleccionado, idPlan,
+                nombre, fechaNac, objetivo, fechaIni, fechaVenc, fotoSocio);
+        if (socio.actualizar(cnx.con, cnx, fotoModificada) == 1) {
+            JOptionPane.showMessageDialog(this, "Socio actualizado correctamente.");
+            limpiarFormulario();
+            cargarSocios();
+        } else {
+            JOptionPane.showMessageDialog(this,
+                    "No se pudo actualizar el socio. Verifica los datos y el formato de fechas (AAAA-MM-DD).");
+        }
     }
 
     private void borrarSocio() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La eliminación de socios se conectará en la Parte 3.");
+        if (idSocioSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para eliminar.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "¿Eliminar al socio seleccionado (ID " + idSocioSeleccionado + ") y sus asignaciones?",
+                "Confirmar eliminación",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        Socio s = new Socio();
+        s.idSocio = idSocioSeleccionado;
+        s.idUsuario = idUsuarioSeleccionado != null ? idUsuarioSeleccionado : 0;
+
+        if (s.borrar(cnx.con) == 1) {
+            JOptionPane.showMessageDialog(this, "Socio eliminado correctamente.");
+            limpiarFormulario();
+            limpiarTabla(tablaRutinasSocio);
+            limpiarTabla(tablaEjercicios);
+            lblSocioRutina.setText("Selecciona un socio en la pestaña Gestión de Socios para ver sus rutinas.");
+            cargarSocios();
+        } else {
+            JOptionPane.showMessageDialog(this, "No se pudo eliminar el socio.");
+        }
     }
 
     private void renovarPlanSP() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "El procedimiento almacenado de renovación se conectará en la Parte 3.");
+        if (idSocioSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio en la tabla para renovar su plan.");
+            return;
+        }
+        int idPlan = extraerIdPlan();
+        if (idPlan <= 0) {
+            JOptionPane.showMessageDialog(this, "Selecciona un plan válido.");
+            return;
+        }
+
+        String[] res = Socio.renovarPlanSP(cnx.con, idSocioSeleccionado, idPlan);
+        JOptionPane.showMessageDialog(this, res[1]);
+        if ("1".equals(res[0])) {
+            limpiarFormulario();
+            cargarSocios();
+        }
     }
 
     private void actualizarObjetivoSP() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "El procedimiento almacenado de objetivo se conectará en la Parte 3.");
+        if (idSocioSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un socio en la pestaña Gestión de Socios.");
+            return;
+        }
+        String nuevoObjetivo = JOptionPane.showInputDialog(this,
+                "Nuevo objetivo para el socio:",
+                txtObjetivo.getText().trim());
+        if (nuevoObjetivo == null) {
+            return;
+        }
+
+        String[] res = Socio.actualizarObjetivoSP(cnx.con, idSocioSeleccionado, nuevoObjetivo);
+        JOptionPane.showMessageDialog(this, res[1]);
+        if ("1".equals(res[0])) {
+            txtObjetivo.setText(nuevoObjetivo.trim());
+            cargarSocios();
+        }
     }
 
     private void buscarPorNombre() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La búsqueda por nombre se conectará en la Parte 3.");
+        String texto = txtBuscar.getText().trim();
+        if (texto.isEmpty()) {
+            cargarSocios();
+        } else {
+            cnx.entablar(String.format(QueriesSocios.BUSCAR_POR_NOMBRE, escaparSql(texto)), tablaSocios);
+        }
     }
 
     private void filtrarPorPlan() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "El filtro por plan se conectará en la Parte 3.");
+        Object sel = cmbFiltroPlan.getSelectedItem();
+        String plan = sel != null ? sel.toString() : "Todos";
+        if ("Todos".equalsIgnoreCase(plan)) {
+            cargarSocios();
+        } else {
+            cnx.entablar(String.format(QueriesSocios.FILTRAR_POR_PLAN, escaparSql(plan)), tablaSocios);
+        }
     }
 
     private void verVistaAsignaciones() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La vista de asignaciones se conectará en la Parte 3.");
+        int ok = cnx.entablar(QueriesSocios.VISTA_ASIGNACIONES_SOCIOS, tablaRutinasSocio);
+        if (ok == 1) {
+            lblSocioRutina.setText("Mostrando todas las asignaciones (Vista v_asignaciones_socios)");
+            limpiarTabla(tablaEjercicios);
+        } else {
+            avisarSiFaltaSql(ok, "v_asignaciones_socios");
+        }
     }
 
     private void mostrarEstadisticaPlan() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La estadística por plan se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(QueriesSocios.SOCIOS_E_INGRESOS_POR_PLAN, tablaEstadisticas);
     }
 
     private void mostrarEstadisticaMes() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La estadística por mes se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(QueriesSocios.SOCIOS_POR_MES, tablaEstadisticas);
     }
 
     private void mostrarEstadisticaNivel() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La estadística por nivel se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(QueriesSocios.RESUMEN_RUTINAS_POR_NIVEL, tablaEstadisticas);
     }
 
     private void mostrarEstadisticaEstado() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La estadística por estado se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(28);
+        cnx.entablar(QueriesSocios.ASIGNACIONES_POR_ESTADO, tablaEstadisticas);
     }
 
     private void mostrarVistaSociosPlanes() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La vista de socios y planes se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(70);
+        int ok = cnx.entablar(QueriesSocios.VISTA_SOCIOS_PLANES, tablaEstadisticas);
+        avisarSiFaltaSql(ok, "v_socios_planes");
     }
 
     private void mostrarSociosPorVencer() {
-        // Parte 3
-        JOptionPane.showMessageDialog(this, "La consulta de socios por vencer se conectará en la Parte 3.");
+        tablaEstadisticas.setRowHeight(70);
+        int ok = cnx.entablar(String.format(QueriesSocios.VISTA_POR_VENCER, 30), tablaEstadisticas);
+        avisarSiFaltaSql(ok, "v_socios_planes");
     }
 
     /**
