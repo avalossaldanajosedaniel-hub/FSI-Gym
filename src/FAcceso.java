@@ -1,29 +1,27 @@
 
 import javax.swing.JOptionPane;
 
-
 public class FAcceso extends javax.swing.JFrame {
 
     Conexion cnx = new Conexion();
-   String rol = "SELECT r.nombre_rol FROM usuarios u "
+    String rol = "SELECT r.nombre_rol FROM usuarios u "
             + "JOIN roles r ON u.id_rol = r.id_rol "
             + "WHERE u.username = '%s' AND u.password_hash = '%s' AND u.activo = 1";
-    
+
     int intentos = 0;
-    
-    
+
     public FAcceso() {
         initComponents();
         setLocationRelativeTo(this);
-        
+
         if (cnx.conectar("localhost", "gimnasio", "root", "") == 0) {
             JOptionPane.showMessageDialog(this, "Sin conexión. La ventana se cerrará...");
             System.exit(0);
+            
         }
-        
-        
+
     }
-    
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -39,7 +37,7 @@ public class FAcceso extends javax.swing.JFrame {
         jLabel5 = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("REDMeteoro");
+        setTitle("Inicio Sesion");
         setResizable(false);
 
         jLabel1.setText("USUARIO");
@@ -63,21 +61,21 @@ public class FAcceso extends javax.swing.JFrame {
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(0, 0, 102));
-        jLabel4.setText("MAMAGYM");
+        jLabel4.setText("GYM EL MAMADO");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(23, 23, 23)
+                .addGap(14, 14, 14)
                 .addComponent(jLabel4)
-                .addContainerGap(25, Short.MAX_VALUE))
+                .addContainerGap(15, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(33, 33, 33)
+                .addGap(30, 30, 30)
                 .addComponent(jLabel4)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -136,31 +134,34 @@ public class FAcceso extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void TUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_TUsuarioActionPerformed
-   
+
     }//GEN-LAST:event_TUsuarioActionPerformed
 
     private void BAceptarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BAceptarActionPerformed
-       String usr = TUsuario.getText().trim();
+        String usr = TUsuario.getText().trim();
         String nip = new String(TPassword.getPassword()).trim();
 
         String tipo = cnx.obtenerDato(String.format(rol, usr, nip));
-        
+
         switch (tipo.toLowerCase()) {
-            case "recepcionista":
-                JF_Recepcion fa= new JF_Recepcion();
+            case "admin":
+                String idAdminStr = cnx.obtenerDato(
+                String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr));
+                String idAdmin = (idAdminStr == null || idAdminStr.isEmpty()) ? "1" : idAdminStr;
+                JF_Admin adm = new JF_Admin(idAdmin);
                 cnx.desconectar();
                 this.dispose();
-                fa.setVisible(true);
+                adm.setVisible(true);
                 break;
             case "cliente":
-                JF_Cliente fr= new JF_Cliente();
+                JF_Cliente fr = new JF_Cliente();
                 cnx.desconectar();
                 this.dispose();
                 fr.setVisible(true);
                 break;
             case "entrenador":
                 String idStr = cnx.obtenerDato(
-                    String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr)
+                        String.format("SELECT id_usuario FROM usuarios WHERE username = '%s'", usr)
                 );
                 int idUsr = idStr.isEmpty() ? 2 : Integer.parseInt(idStr);
 
@@ -168,15 +169,15 @@ public class FAcceso extends javax.swing.JFrame {
                 this.dispose();
                 fb.setVisible(true);
                 break;
-            
+
             case "":
                 JOptionPane.showMessageDialog(this, "Credenciales incorrectas, revisa usuario y contraseña");
                 intentos++;
-                if (intentos>=3) {
-                    JOptionPane.showMessageDialog(this,"Numero de intentos excedidos, la venta se cerrara automaticamente");
+                if (intentos >= 3) {
+                    JOptionPane.showMessageDialog(this, "Numero de intentos excedidos, la venta se cerrara automaticamente");
                     System.exit(0);
                     this.dispose();
-                    
+
                 }
                 break;
         }

@@ -173,10 +173,11 @@ public class JF_Entrenador extends javax.swing.JFrame {
         btnLimpiar.addActionListener(this::btnLimpiarActionPerformed);
         jToolBar1.add(btnLimpiar);
 
-        BtnBorrarRutina.setText("jButton1");
+        BtnBorrarRutina.setText("Eliminar");
         BtnBorrarRutina.setFocusable(false);
         BtnBorrarRutina.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
         BtnBorrarRutina.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
+        BtnBorrarRutina.addActionListener(this::BtnBorrarRutinaActionPerformed);
         jToolBar1.add(BtnBorrarRutina);
 
         jPanel2.add(jToolBar1, new org.netbeans.lib.awtextra.AbsoluteConstraints(6, 142, 711, 37));
@@ -469,22 +470,26 @@ public class JF_Entrenador extends javax.swing.JFrame {
     }//GEN-LAST:event_tablaAsignacionesMousePressed
 
     private void BtnEliminarAsignacionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnEliminarAsignacionActionPerformed
-eliminarAsignacion();
+        eliminarAsignacion();
     }//GEN-LAST:event_BtnEliminarAsignacionActionPerformed
 
     private void btneliminarEjrActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btneliminarEjrActionPerformed
         // TODO add your handling code here:
-        
+
         eliminarEjercicio();
     }//GEN-LAST:event_btneliminarEjrActionPerformed
+
+    private void BtnBorrarRutinaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_BtnBorrarRutinaActionPerformed
+        eliminarRutina();
+    }//GEN-LAST:event_BtnBorrarRutinaActionPerformed
 
     private int resolverIdEntrenador(int idUsuarioOEntrenador) {
         if (cnx == null || cnx.con == null) {
             return 1;
         }
-        String sql = "SELECT id_entrenador FROM entrenadores "
-                + "WHERE id_usuario = ? OR id_entrenador = ? "
-                + "ORDER BY (id_usuario = ?) DESC LIMIT 1";
+        String sql = "SELECT id_entrenador\n" +
+"FROM entrenadores\n" +
+"WHERE id_usuario = ?;";
         try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(sql)) {
             ps.setInt(1, idUsuarioOEntrenador);
             ps.setInt(2, idUsuarioOEntrenador);
@@ -527,8 +532,15 @@ eliminarAsignacion();
         cmbRutinaEjercicios.removeAllItems();
         cmbRutinaAsignar.removeAllItems();
         try (java.sql.PreparedStatement ps = cnx.con.prepareStatement(
-                "SELECT id_rutina, nombre_rutina FROM rutinas ORDER BY id_rutina"); java.sql.ResultSet rs = ps.executeQuery()) {
+                "SELECT id_rutina, id_entrenador, nombre_rutina,\n"
+                + "       nivel, duracion_semanas, imagen_referencia\n"
+                + "FROM rutinas\n"
+                + "WHERE id_entrenador = ?\n"
+                + "ORDER BY id_rutina;"); java.sql.ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
+                
+                
+                
                 String item = rs.getInt("id_rutina") + " - " + rs.getString("nombre_rutina");
                 cmbRutinaEjercicios.addItem(item);
                 cmbRutinaAsignar.addItem(item);
@@ -769,7 +781,7 @@ eliminarAsignacion();
             consultarAsignaciones();
         }
     }
-    
+
     private void eliminarRutina() {
         if (idRutinaSeleccionada == null) {
             JOptionPane.showMessageDialog(this, "Selecciona una rutina en la tabla.");
